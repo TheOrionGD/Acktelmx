@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aegistrack-v1';
+const CACHE_NAME = 'acktelmx-v1';
 const ASSETS = [
   '/pages/device-registration.html',
   '/css/device-registration.css',

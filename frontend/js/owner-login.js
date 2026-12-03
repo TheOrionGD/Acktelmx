@@ -1,4 +1,4 @@
-const BACKEND_URL = window.BACKEND_URL || 'https://aegistrack-backend.onrender.com';
+const BACKEND_URL = window.BACKEND_URL || 'https://acktelmx-backend.onrender.com';
 
 document.addEventListener('DOMContentLoaded', () => {
     const loginForm = document.getElementById('ownerLoginForm');

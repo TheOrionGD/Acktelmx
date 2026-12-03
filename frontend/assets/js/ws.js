@@ -1,5 +1,5 @@
 /**
- * AegisTrack — WebSocket Manager
+ * Acktelmx — WebSocket Manager
  * Auto-reconnect, event subscription, and heartbeat.
  */
 
@@ -19,7 +19,7 @@ const AegisWS = (() => {
 
     function getWsUrl() {
         if (window.WS_URL) return window.WS_URL;
-        const backend = window.BACKEND_URL || "https://aegistrack-backend.onrender.com";
+        const backend = window.BACKEND_URL || "https://acktelmx-backend.onrender.com";
         return backend.replace(/^http/, 'ws') + '/ws';
     }
 

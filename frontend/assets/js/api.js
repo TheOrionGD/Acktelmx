@@ -1,5 +1,5 @@
 /**
- * AegisTrack — Centralised API Wrapper
+ * Acktelmx — Centralised API Wrapper
  * Provides named endpoint helpers with automatic token injection,
  * error normalisation, and 401 refresh chaining.
  */
@@ -8,7 +8,7 @@ const AegisAPI = (() => {
     'use strict';
 
     function getBackendUrl() {
-        return window.BACKEND_URL || "https://aegistrack-backend.onrender.com";
+        return window.BACKEND_URL || "https://acktelmx-backend.onrender.com";
     }
 
     async function getAuthHeaders() {

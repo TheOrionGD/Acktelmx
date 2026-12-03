@@ -11,9 +11,9 @@
 
 ### Project Status & Metrics
 
-[![Release Version](https://img.shields.io/badge/release-v2.1.0-blue.svg?style=for-the-badge)](https://github.com/OrionGD/AegisTrack)
+[![Release Version](https://img.shields.io/badge/release-v2.1.0-blue.svg?style=for-the-badge)](https://github.com/OrionGD/Acktelmx)
 [![Build Status](https://img.shields.io/badge/build-passing-brightgreen.svg?style=for-the-badge)](#)
-[![License](https://img.shields.io/badge/license-MIT-blue.svg?style=for-the-badge)](https://github.com/OrionGD/AegisTrack/blob/main/LICENSE)
+[![License](https://img.shields.io/badge/license-MIT-blue.svg?style=for-the-badge)](https://github.com/OrionGD/Acktelmx/blob/main/LICENSE)
 [![Security Policy](https://img.shields.io/badge/security-compliant-green.svg?style=for-the-badge)](#)
 [![GDPR Compliance](https://img.shields.io/badge/GDPR-compliant-blue.svg?style=for-the-badge)](#)
 
@@ -49,9 +49,9 @@
 
 ## 2. Executive Summary
 
-AegisTrack is a modern, enterprise-grade Consent-Based Device Monitoring, Communication, and Multi-Device Management Platform. Engineered specifically to meet the security, transparency, and data governance demands of today's corporate environments, AegisTrack bridges the gap between active security oversight and individual data sovereignty. The platform serves as a complete command-and-control dashboard for administrators and operators while giving device owners full visibility over when, how, and by whom they are being tracked.
+Acktelmx is a modern, enterprise-grade Consent-Based Device Monitoring, Communication, and Multi-Device Management Platform. Engineered specifically to meet the security, transparency, and data governance demands of today's corporate environments, Acktelmx bridges the gap between active security oversight and individual data sovereignty. The platform serves as a complete command-and-control dashboard for administrators and operators while giving device owners full visibility over when, how, and by whom they are being tracked.
 
-At its core, AegisTrack operates on a **zero-trust consent lifecycle**. Unlike traditional mobile device management (MDM) software or surveillance programs that execute silently in the background, AegisTrack enforces explicit consent tracking loops. Every device monitored under the platform must be registered through an active confirmation process initiated by the owner. The platform is ideal for corporate asset fleets, transport logistics, high-value courier services, field team coordination, and security-sensitive organizations seeking regulatory compliance under GDPR, CCPA, and regional privacy acts.
+At its core, Acktelmx operates on a **zero-trust consent lifecycle**. Unlike traditional mobile device management (MDM) software or surveillance programs that execute silently in the background, Acktelmx enforces explicit consent tracking loops. Every device monitored under the platform must be registered through an active confirmation process initiated by the owner. The platform is ideal for corporate asset fleets, transport logistics, high-value courier services, field team coordination, and security-sensitive organizations seeking regulatory compliance under GDPR, CCPA, and regional privacy acts.
 
 ---
 
@@ -68,7 +68,7 @@ Organizations deploying device-monitoring solutions face a combination of techni
 
 ## 4. Solution Overview
 
-AegisTrack addresses these industrial bottlenecks by establishing an integrated, multi-portal application designed around a transparent **Consent Enrollment Gateway**:
+Acktelmx addresses these industrial bottlenecks by establishing an integrated, multi-portal application designed around a transparent **Consent Enrollment Gateway**:
 
 * **Consent-First Telemetry**: Tracking coordinates cannot be received by the backend ingestion engine unless an active, cryptographically verified consent flag is associated with the device.
 * **Separation of Concerns**: Four distinct, customized user interfaces (Landing Page, Unified Auth Gateway, Operator Console, and Device Owner Portal) ensure that actors interact only with relevant, authorized views and datasets.
@@ -117,7 +117,7 @@ Enforces PBKDF2 password hashing, secure rate-limiting on endpoints, input valid
 
 ## 6. System Architecture
 
-AegisTrack utilizes an event-driven, decoupled client-server architecture designed for high availability and low latency.
+Acktelmx utilizes an event-driven, decoupled client-server architecture designed for high availability and low latency.
 
 ### High-Level Architecture
 ```mermaid
@@ -176,7 +176,7 @@ graph TD
 
 ### Technology Stack
 
-The AegisTrack platform leverages a modern, decoupled, and secure technology stack designed for performance, scalability, and ease of deployment.
+The Acktelmx platform leverages a modern, decoupled, and secure technology stack designed for performance, scalability, and ease of deployment.
 
 ```text
 +---------------------------------------------------------------------------------+
@@ -235,7 +235,7 @@ The AegisTrack platform leverages a modern, decoupled, and secure technology sta
 
 ## 7. User Roles
 
-AegisTrack enforces distinct behavioral permissions, security contexts, and user interfaces based on roles:
+Acktelmx enforces distinct behavioral permissions, security contexts, and user interfaces based on roles:
 
 ### Operator
 * **Permissions**: Access to invite creation, geofence configuration, alerts database, and global device records.
@@ -286,7 +286,7 @@ def role_required(required_role):
 ```
 
 ### Route Protection
-Client-side redirection and verification are managed inside the [auth.js](file:///e:/Projects/AegisTrack/frontend/assets/js/auth.js) runtime script, checking local storage sessions on window load to prevent unauthorized render routines.
+Client-side redirection and verification are managed inside the [auth.js](file:///e:/Projects/Acktelmx/frontend/assets/js/auth.js) runtime script, checking local storage sessions on window load to prevent unauthorized render routines.
 
 ---
 
@@ -428,7 +428,7 @@ backend/
 
 ## 12. Database Design
 
-AegisTrack utilizes MongoDB to manage flexible, document-based schemas:
+Acktelmx utilizes MongoDB to manage flexible, document-based schemas:
 
 ### Collections
 
@@ -437,7 +437,7 @@ Stores user credentials and roles.
 ```json
 {
   "_id": "ObjectId",
-  "username": "operator@aegistrack.com",
+  "username": "operator@acktelmx.com",
   "password": "$pbkdf2-sha256$29000$...",
   "role": "OPERATOR",
   "created_at": "ISODate"
@@ -449,7 +449,7 @@ Metadata logs for operator configurations.
 ```json
 {
   "_id": "ObjectId",
-  "username": "operator@aegistrack.com",
+  "username": "operator@acktelmx.com",
   "display_name": "Op Alpha",
   "status": "Active"
 }
@@ -460,7 +460,7 @@ Metadata logs for registered device owners.
 ```json
 {
   "_id": "ObjectId",
-  "email": "owner@aegistrack.com",
+  "email": "owner@acktelmx.com",
   "display_name": "Jane Doe",
   "linked_devices": ["DRONE_NODE_79"]
 }
@@ -529,7 +529,7 @@ Chronological logs of consent updates and system changes.
 {
   "_id": "ObjectId",
   "event": "CONSENT_REVOKED",
-  "performed_by": "owner@aegistrack.com",
+  "performed_by": "owner@acktelmx.com",
   "timestamp": "ISODate"
 }
 ```
@@ -552,7 +552,7 @@ In-app dashboard notifications.
 ```json
 {
   "_id": "ObjectId",
-  "recipient": "operator@aegistrack.com",
+  "recipient": "operator@acktelmx.com",
   "message": "New registration complete.",
   "read": false,
   "timestamp": "ISODate"
@@ -640,7 +640,7 @@ The registration flow walks new owners through account activation:
 
 ### 1. Link Delivery
 Owners receive a URL with the tracking token appended:
-`https://aegistrack.vercel.app/enrollment/device-registration.html?token=9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d`
+`https://acktelmx.vercel.app/enrollment/device-registration.html?token=9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d`
 
 ### 2. Context Verification
 The registration page loads the request details, displaying who is tracking, why, and for how long.
@@ -873,7 +873,7 @@ Notifications are delivered across multiple channels:
 
 ## 30. Privacy & Consent
 
-AegisTrack is built around user privacy:
+Acktelmx is built around user privacy:
 
 * **Explicit Consent**: Requires explicit user approval before tracking can begin.
 * **Tracking Indicators**: Displays visual indicators to owners when location services are active.
@@ -891,7 +891,7 @@ Authenticates operators and issues session tokens.
 * **Request**:
   ```json
   {
-    "username": "operator@aegistrack.com",
+    "username": "operator@acktelmx.com",
     "password": "securepassword"
   }
   ```
@@ -944,7 +944,7 @@ Generates a tracking invitation link.
   ```json
   {
     "token": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
-    "registrationUrl": "https://aegistrack.vercel.app/enrollment/device-registration.html?token=9b1deb4d-..."
+    "registrationUrl": "https://acktelmx.vercel.app/enrollment/device-registration.html?token=9b1deb4d-..."
   }
   ```
 
@@ -1104,8 +1104,8 @@ backend/
 1. Install Python 3.10+ and Git.
 2. Clone the repository and navigate to the backend folder:
    ```bash
-   git clone https://github.com/your-repo/AegisTrack.git
-   cd AegisTrack/backend
+   git clone https://github.com/your-repo/Acktelmx.git
+   cd Acktelmx/backend
    ```
 3. Install the dependencies:
    ```bash
@@ -1125,8 +1125,8 @@ backend/
    ```
 2. Clone the repository and navigate to the backend folder:
    ```bash
-   git clone https://github.com/your-repo/AegisTrack.git
-   cd AegisTrack/backend
+   git clone https://github.com/your-repo/Acktelmx.git
+   cd Acktelmx/backend
    ```
 3. Create and activate a virtual environment:
    ```bash
@@ -1154,8 +1154,8 @@ backend/
    ```
 3. Clone the repository and navigate to the backend folder:
    ```bash
-   git clone https://github.com/your-repo/AegisTrack.git
-   cd AegisTrack/backend
+   git clone https://github.com/your-repo/Acktelmx.git
+   cd Acktelmx/backend
    ```
 4. Install the dependencies:
    ```bash
@@ -1177,10 +1177,10 @@ Create a `.env` file in the `backend/` directory to configure the application.
 | :--- | :--- |
 | `MONGODB_URI` | MongoDB connection string (local or MongoDB Atlas) |
 | `JWT_SECRET_KEY` | Unique 32-byte hex string for signing session tokens |
-| `OPERATOR_USERNAME` | Default operator username (e.g., `oriongd@aegistrack.com`) |
+| `OPERATOR_USERNAME` | Default operator username (e.g., `oriongd@acktelmx.com`) |
 | `OPERATOR_PASSWORD` | Default operator password |
-| `FRONTEND_URL` | Production frontend URL (e.g., `https://aegistrack-platform.vercel.app`) |
-| `BACKEND_URL` | Production backend URL (e.g., `https://aegistrack-platform.onrender.com`) |
+| `FRONTEND_URL` | Production frontend URL (e.g., `https://Acktelmx.vercel.app`) |
+| `BACKEND_URL` | Production backend URL (e.g., `https://Acktelmx.onrender.com`) |
 | `DEV_FRONTEND_URL` | Development frontend URL (e.g., `http://localhost:8000`) |
 | `DEV_BACKEND_URL` | Development backend URL (e.g., `http://localhost:5000`) |
 | `GROQ_API_KEY` | Groq AI API key for the assistant feature (optional) |
@@ -1197,12 +1197,12 @@ Ensure your `.env` file in the `backend/` directory contains:
 ```dotenv
 MONGODB_URI=mongodb://...
 JWT_SECRET_KEY=...
-OPERATOR_USERNAME=oriongd@aegistrack.com
+OPERATOR_USERNAME=oriongd@acktelmx.com
 OPERATOR_PASSWORD=OrionGD
 DEV_FRONTEND_URL=http://localhost:8000
 DEV_BACKEND_URL=http://localhost:5000
-FRONTEND_URL=https://aegistrack-platform.vercel.app
-BACKEND_URL=https://aegistrack-platform.onrender.com
+FRONTEND_URL=https://Acktelmx.vercel.app
+BACKEND_URL=https://Acktelmx.onrender.com
 GROQ_API_KEY=...
 ```
 
@@ -1242,13 +1242,13 @@ window.AegisTheme.getTheme();           // Get current theme
 
 ## 37. Core Use Cases
 
-AegisTrack is designed for organizations that require transparent, consent-based tracking with robust security and compliance. Key use cases include:
+Acktelmx is designed for organizations that require transparent, consent-based tracking with robust security and compliance. Key use cases include:
 
 ### 1. **Fleet Logistics & Transportation**
 Organizations managing delivery fleets, courier services, and field operations can track vehicle and personnel locations in real-time while ensuring drivers maintain full consent control. Operators create time-limited tracking invitations, and drivers accept terms before coordinates are transmitted. Drivers can pause tracking during personal time or revoke consent immediately.
 
 ### 2. **High-Value Asset Protection**
-For valuable cargo transit, equipment movement, or secure courier services, AegisTrack provides continuous location monitoring with geofence boundaries. Alerts trigger instantly when assets leave designated zones, and comprehensive audit logs document every tracking session for regulatory compliance.
+For valuable cargo transit, equipment movement, or secure courier services, Acktelmx provides continuous location monitoring with geofence boundaries. Alerts trigger instantly when assets leave designated zones, and comprehensive audit logs document every tracking session for regulatory compliance.
 
 ### 3. **Field Team Coordination**
 Organizations with distributed field agents (service technicians, inspectors, security personnel) benefit from unified command dashboards showing real-time team locations, integrated messaging for coordination, and dynamic consent management. Each team member controls their own tracking status independently.
@@ -1279,9 +1279,9 @@ Operators query fleet status using natural language (e.g., "Show me all offline 
 
 ---
 
-## 38. Engineering Journey: The Story Behind AegisTrack
+## 38. Engineering Journey: The Story Behind Acktelmx
 
-Behind the AegisTrack platform is a collaborative journey of two developers—**Godfrey** (System Developer & Frontend Architect) and **Aravindan** (Cybersecurity Lead & Cryptographer)—who set out to answer a critical question: *How do we build a tracking system that businesses can deploy confidently, but device owners can trust completely?*
+Behind the Acktelmx platform is a collaborative journey of two developers—**Godfrey** (System Developer & Frontend Architect) and **Aravindan** (Cybersecurity Lead & Cryptographer)—who set out to answer a critical question: *How do we build a tracking system that businesses can deploy confidently, but device owners can trust completely?*
 
 ### The Challenge We Faced
 During the design phase, **Aravindan** conducted security audits of typical enterprise tracking solutions. He found that most ran as silent background daemons using static hardware identifiers (like IMEI numbers) or hardcoded credentials. Aravindan pointed out three fatal flaws in this model:
@@ -1303,7 +1303,7 @@ Rather than hosting policies in unread, static legal PDFs, our team integrated t
 2. **Owner AI Assistant**: We integrated a context-aware AI assistant. Godfrey built the query UI, while Aravindan structured the AI prompt guidelines to retrieve answers directly from our secure privacy knowledge base, allowing owners to ask questions like *"How is my location data protected?"* and get real-time answers.
 3. **Cryptographically Protected Audit Logs**: Aravindan implemented symmetric Fernet encryption for system logs. Whenever an owner grants, pauses, or revokes consent, a secure entry is written to MongoDB Atlas. This provides businesses with a tamper-evident, cryptographically verifiable audit trail of their compliance.
 
-The result was AegisTrack—a consent-first telemetry platform that enables organizations to monitor authorized devices while preserving transparency, accountability, and user control.
+The result was Acktelmx—a consent-first telemetry platform that enables organizations to monitor authorized devices while preserving transparency, accountability, and user control.
 
 ---
 
@@ -1383,7 +1383,7 @@ Implement Single Sign-On (SSO) and SAML authentication options for enterprise en
 
 ## 45. Contributors
 
-The AegisTrack platform was engineered by a specialized development team:
+The Acktelmx platform was engineered by a specialized development team:
 
 * **Aravindan** — *Cybersecurity Lead & Cryptographer*
     * Hardened security policies, JWT RBAC, and database vault encryption.
@@ -1403,7 +1403,7 @@ The AegisTrack platform was engineered by a specialized development team:
 
 The MIT License (MIT)
 
-Copyright (c) 2026 AegisTrack Core Systems
+Copyright (c) 2026 Acktelmx Core Systems
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 
@@ -1415,7 +1415,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ## 47. Acknowledgements
 
-We want to thank the open-source projects, services, and libraries that made AegisTrack possible:
+We want to thank the open-source projects, services, and libraries that made Acktelmx possible:
 
 * **Flask Framework**: For the python web server kernel.
 * **Leaflet.js Mapping Library**: For rendering high-performance maps and routes.
@@ -1428,7 +1428,7 @@ We want to thank the open-source projects, services, and libraries that made Aeg
 ## 48. FAQ
 
 #### 1. Can devices be tracked without permission?
-No. AegisTrack requires explicit permission from the device owner before location tracking can begin.
+No. Acktelmx requires explicit permission from the device owner before location tracking can begin.
 
 #### 2. What is a registration token?
 A registration token is a single-use token generated by an operator to invite device owners.
@@ -1440,7 +1440,7 @@ Owners can click "Revoke Consent" in the portal. This action deletes active API 
 Location coordinates are updated and sent to the server every 30 seconds.
 
 #### 5. What maps are used?
-AegisTrack uses Leaflet.js with CartoDB Dark tile layers.
+Acktelmx uses Leaflet.js with CartoDB Dark tile layers.
 
 #### 6. Can owners register multiple devices?
 Yes. Owners can manage multiple tracking devices from their portal.
@@ -1544,4 +1544,4 @@ Verify the operator username and password in your `.env` file match the credenti
 
 ## 51. Conclusion
 
-AegisTrack is a consent-based device monitoring solution designed for modern regulatory standards. By combining role-based access control, real-time mapping, dynamic user consent, and adaptive theming, the platform provides security and asset tracking while respecting user privacy. The system supports both local development and production deployments through environment-driven configuration, ensuring flexibility across deployment targets.
+Acktelmx is a consent-based device monitoring solution designed for modern regulatory standards. By combining role-based access control, real-time mapping, dynamic user consent, and adaptive theming, the platform provides security and asset tracking while respecting user privacy. The system supports both local development and production deployments through environment-driven configuration, ensuring flexibility across deployment targets.

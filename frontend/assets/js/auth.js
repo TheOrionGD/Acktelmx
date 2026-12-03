@@ -1,5 +1,5 @@
 /**
- * AegisTrack — Centralised RBAC Auth Module
+ * Acktelmx — Centralised RBAC Auth Module
  * Handles login, logout, session management, and route protection.
  */
 
@@ -15,7 +15,7 @@ const AegisAuth = (() => {
     };
 
     function getBackendUrl() {
-        return window.BACKEND_URL || "https://aegistrack-backend.onrender.com";
+        return window.BACKEND_URL || "https://acktelmx-backend.onrender.com";
     }
 
     function getPortalBase() {

@@ -21,7 +21,7 @@ def json_serial(obj):
 
 try:
     client = MongoClient(MONGODB_URI, serverSelectionTimeoutMS=5000)
-    db = client['aegistrack']
+    db = client['acktelmx']
     
     # List of all collections to inspect
     collections = [
@@ -31,7 +31,7 @@ try:
     ]
     
     print("="*60)
-    print(f"AegisTrack DATABASE EXPLORER - {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+    print(f"Acktelmx DATABASE EXPLORER - {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
     print("="*60)
 
     for collection_name in collections:

@@ -1,8 +1,8 @@
 {
-  "name": "aegistrack-frontend",
+  "name": "acktelmx-frontend",
   "version": "1.0.0",
   "private": true,
-  "description": "AegisTrack frontend static assets",
-  "author": "AegisTrack",
+  "description": "Acktelmx frontend static assets",
+  "author": "Acktelmx",
   "license": "MIT"
 }

@@ -1,10 +1,10 @@
 /**
- * AegisTrack — Live Monitor
+ * Acktelmx — Live Monitor
  */
 'use strict';
 
 // ── Config ───────────────────────────────────────────────────────────────────
-const BACKEND_URL      = window.BACKEND_URL || 'https://aegistrack-backend.onrender.com';
+const BACKEND_URL      = window.BACKEND_URL || 'https://acktelmx-backend.onrender.com';
 const WS_URL           = window.WS_URL || (BACKEND_URL.replace(/^http/, 'ws') + '/ws');
 
 const POLL_INTERVAL_MS  = 30000;   // refresh device list every 30s
@@ -254,7 +254,7 @@ async function fetchDevices(showLoader = false) {
         }
         renderDeviceList();
     } catch (err) {
-        console.warn('[AegisTrack Monitor] fetchDevices error:', err.message);
+        console.warn('[Acktelmx Monitor] fetchDevices error:', err.message);
     }
 }
 
@@ -368,7 +368,7 @@ async function fetchDeviceLocations() {
             map.fitBounds(group.getBounds().pad(0.1));
         }
     } catch (err) {
-        console.warn('[AegisTrack Monitor] fetchDeviceLocations error:', err.message);
+        console.warn('[Acktelmx Monitor] fetchDeviceLocations error:', err.message);
     }
 }
 
@@ -931,7 +931,7 @@ function disconnectWebSocket() {
 function setWsStatus(text, cls, detail = '') {
     wsStatusBadge.className = `ws-badge ${cls}`;
     wsStatusText.textContent = text;
-    wsStatusBadge.title = detail || `AegisTrack WebSocket Status: ${text}`;
+    wsStatusBadge.title = detail || `Acktelmx WebSocket Status: ${text}`;
 }
 
 function handleWsEvent(event, payload) {

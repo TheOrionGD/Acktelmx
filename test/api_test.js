@@ -1,18 +1,18 @@
 /**
- * AegisTrack // API_KERNEL_DIAGNOSTICS
- * Run this in your browser console (F12) while on any page of the AegisTrack dashboard,
+ * Acktelmx // API_KERNEL_DIAGNOSTICS
+ * Run this in your browser console (F12) while on any page of the Acktelmx dashboard,
  * or create a temporary .html file with this code inside <script> tags.
  */
 
 const TEST_CONFIG = {
-    baseUrl: 'https://aegistrack-backend.onrender.com',
+    baseUrl: 'https://acktelmx-backend.onrender.com',
     testUser: 'TEST_OP_' + Math.floor(Math.random() * 1000),
     testPass: 'SECURE_ALPHA_123',
     testDeviceId: 'DRONE_NODE_' + Math.floor(Math.random() * 100)
 };
 
 async function runDiagnostics() {
-    console.log('%c INITIALIZING AegisTrack API DIAGNOSTICS... ', 'background: #00f2ff; color: #000; font-weight: bold;');
+    console.log('%c INITIALIZING Acktelmx API DIAGNOSTICS... ', 'background: #00f2ff; color: #000; font-weight: bold;');
     
     let token = '';
     let apiKey = '';

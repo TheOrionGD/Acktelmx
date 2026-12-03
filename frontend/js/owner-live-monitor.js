@@ -1,4 +1,4 @@
-const BACKEND_URL = window.BACKEND_URL || 'https://aegistrack-backend.onrender.com';
+const BACKEND_URL = window.BACKEND_URL || 'https://acktelmx-backend.onrender.com';
 const WS_URL = BACKEND_URL.replace(/^http/, 'ws') + '/ws';
 
 let jwtToken = localStorage.getItem('access_token');

@@ -1,5 +1,5 @@
 /**
- * AegisTrack Owner Portal — Shared JS
+ * Acktelmx Owner Portal — Shared JS
  * Bottom nav injection, auth guard, device loading, AI engine.
  */
 
@@ -32,7 +32,7 @@ const OWNER_BOTTOM_NAV_HTML = `
 const OWNER_TOPBAR_HTML = (title) => `
 <div class="owner-brand">
     <div class="brand-icon"><i class="fa-solid fa-satellite-dish"></i></div>
-    <span class="brand-name" style="font-size:var(--text-base);">AegisTrack</span>
+    <span class="brand-name" style="font-size:var(--text-base);">Acktelmx</span>
 </div>
 <div style="font-size:var(--text-sm);font-weight:600;color:var(--text-primary);">${title}</div>
 <div style="display:flex;align-items:center;gap:var(--space-3);">

@@ -1,5 +1,5 @@
 /**
- * AegisTrack Operator Portal — Shared JS
+ * Acktelmx Operator Portal — Shared JS
  * Sidebar toggle, WS subscription, notification management, auth guard.
  * Included on every operator page.
  */
@@ -9,7 +9,7 @@ const OPERATOR_SIDEBAR_HTML = `
 <div class="sidebar-brand">
     <div class="brand-icon"><i class="fa-solid fa-satellite-dish"></i></div>
     <div>
-        <div class="brand-name">AegisTrack</div>
+        <div class="brand-name">Acktelmx</div>
         <div style="font-size:10px;color:var(--text-muted);">Operator Console</div>
     </div>
 </div>

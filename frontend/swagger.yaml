@@ -1,19 +1,19 @@
 openapi: 3.0.3
 info:
-  title: AegisTrack - Mission Telemetry System API
+  title: Acktelmx - Mission Telemetry System API
   description: |
     Enterprise-grade API for real-time asset tracking, geofencing, and AI-driven tactical analysis.
-    This API powers the AegisTrack Glassmorphism Dashboard and the JavaFX Tactical Client.
+    This API powers the Acktelmx Glassmorphism Dashboard and the JavaFX Tactical Client.
     
     ### Security Layers:
     1. **JWT Authentication**: Most endpoints require a Bearer Token issued via `/auth/login`.
     2. **API Keys**: Telemetry ingestion from hardware nodes requires an `X-API-KEY`.
   version: 4.0.0
   contact:
-    name: AegisTrack Command Core
+    name: Acktelmx Command Core
     url: https://github.com/OrionGD/GD-s-Mobile-Tracking-System
 servers:
-  - url: https://aegistrack-backend.onrender.com
+  - url: https://acktelmx-backend.onrender.com
     description: Production Environment
 
 components:

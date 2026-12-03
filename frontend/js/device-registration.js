@@ -1,4 +1,4 @@
-const BACKEND_URL = window.BACKEND_URL || 'https://aegistrack-backend.onrender.com';
+const BACKEND_URL = window.BACKEND_URL || 'https://acktelmx-backend.onrender.com';
 const queryParams = new URLSearchParams(window.location.search);
 let token = queryParams.get('token');
 let isStoredSession = false;
@@ -75,11 +75,11 @@ let forceCheckTimer = null;           // interval for operator force-location po
 window.addEventListener('DOMContentLoaded', () => {
     // Check if we need to resolve token from storage (e.g. when launching from home screen PWA)
     if (!token) {
-        token = localStorage.getItem('aegistrack_token');
+        token = localStorage.getItem('acktelmx_token');
         if (token) {
-            registeredDeviceId = localStorage.getItem('aegistrack_device_id');
+            registeredDeviceId = localStorage.getItem('acktelmx_device_id');
             isStoredSession = true;
-            console.log('[AegisTrack PWA] Restoring session from localStorage token.');
+            console.log('[Acktelmx PWA] Restoring session from localStorage token.');
         }
     }
 
@@ -140,8 +140,8 @@ window.addEventListener('DOMContentLoaded', () => {
     // Register Service Worker for PWA support
     if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('../sw.js', { scope: '/' })
-            .then((reg) => console.log('AegisTrack Service Worker Registered. Scope:', reg.scope))
-            .catch((err) => console.warn('AegisTrack Service Worker Registration failed:', err));
+            .then((reg) => console.log('Acktelmx Service Worker Registered. Scope:', reg.scope))
+            .catch((err) => console.warn('Acktelmx Service Worker Registration failed:', err));
     }
 
     // Bind custom PWA install prompt button
@@ -153,7 +153,7 @@ window.addEventListener('DOMContentLoaded', () => {
             deferredPrompt.prompt();
             // Wait for the user to respond to the prompt
             const { outcome } = await deferredPrompt.userChoice;
-            console.log(`[AegisTrack PWA] User response to the install prompt: ${outcome}`);
+            console.log(`[Acktelmx PWA] User response to the install prompt: ${outcome}`);
             deferredPrompt = null;
             // Disable button
             installPwaBtn.disabled = true;
@@ -373,9 +373,9 @@ async function registerDevice() {
             console.log('Registration Response', data);
 
             // Persist registration details for standalone PWA launch
-            localStorage.setItem('aegistrack_token', token);
-            localStorage.setItem('aegistrack_device_id', registeredDeviceId);
-            localStorage.setItem('aegistrack_registered_data', JSON.stringify(data));
+            localStorage.setItem('acktelmx_token', token);
+            localStorage.setItem('acktelmx_device_id', registeredDeviceId);
+            localStorage.setItem('acktelmx_registered_data', JSON.stringify(data));
 
             showRegistrationCompleted(data);
 
@@ -476,7 +476,7 @@ function handlePermissionPrompt() {
     const descEl = gpsCard ? gpsCard.querySelector('p') : null;
     if (descEl) {
         descEl.style.whiteSpace = 'pre-line';
-        descEl.textContent = "AegisTrack requires location access\nto activate live monitoring.\n\nPlease allow location access when prompted.";
+        descEl.textContent = "Acktelmx requires location access\nto activate live monitoring.\n\nPlease allow location access when prompted.";
     }
 
     const allowBtn = document.getElementById('allowLocationBtn');
@@ -520,7 +520,7 @@ function acquireInitialLocation() {
     const descEl = gpsCard ? gpsCard.querySelector('p') : null;
     if (descEl) {
         descEl.style.whiteSpace = 'pre-line';
-        descEl.textContent = "AegisTrack is requesting device location...\nPlease check your browser's prompt to allow geolocation access.";
+        descEl.textContent = "Acktelmx is requesting device location...\nPlease check your browser's prompt to allow geolocation access.";
     }
 
     const allowBtn = document.getElementById('allowLocationBtn');
@@ -824,12 +824,12 @@ function startForceLocationPolling() {
                     );
                 }, LOCATION_UPDATE_INTERVAL_MS);
                 updateIntervalDisplay();
-                console.log(`[AegisTrack] Update interval changed to ${LOCATION_UPDATE_INTERVAL_MS}ms by operator.`);
+                console.log(`[Acktelmx] Update interval changed to ${LOCATION_UPDATE_INTERVAL_MS}ms by operator.`);
             }
 
             // Operator requested immediate location
             if (data.force) {
-                console.log('[AegisTrack] Force location request received from operator. Sending GPS now...');
+                console.log('[Acktelmx] Force location request received from operator. Sending GPS now...');
                 navigator.geolocation.getCurrentPosition(
                     (position) => sendLocationUpdate(position),
                     () => {},
@@ -838,7 +838,7 @@ function startForceLocationPolling() {
             }
         } catch (err) {
             // Silent: don't interrupt tracking on poll failure
-            console.warn('[AegisTrack] Force-check poll failed:', err.message);
+            console.warn('[Acktelmx] Force-check poll failed:', err.message);
         }
     }, FORCE_CHECK_INTERVAL_MS);
 }
@@ -874,9 +874,9 @@ async function revokeConsent() {
         const data = await response.json();
         if (response.ok) {
             // Clear local storage tracking state
-            localStorage.removeItem('aegistrack_token');
-            localStorage.removeItem('aegistrack_device_id');
-            localStorage.removeItem('aegistrack_registered_data');
+            localStorage.removeItem('acktelmx_token');
+            localStorage.removeItem('acktelmx_device_id');
+            localStorage.removeItem('acktelmx_registered_data');
 
             if (consentState) {
                 consentState.textContent = 'REVOKED';
@@ -984,15 +984,15 @@ async function validateStoredToken() {
         const response = await fetch(`${BACKEND_URL}/tracking-requests/${encodeURIComponent(token)}`);
         const data = await response.json();
         if (!response.ok) {
-            console.warn('[AegisTrack PWA] Stored token is invalid or expired. Cleaning up.');
-            localStorage.removeItem('aegistrack_token');
-            localStorage.removeItem('aegistrack_device_id');
-            localStorage.removeItem('aegistrack_registered_data');
+            console.warn('[Acktelmx PWA] Stored token is invalid or expired. Cleaning up.');
+            localStorage.removeItem('acktelmx_token');
+            localStorage.removeItem('acktelmx_device_id');
+            localStorage.removeItem('acktelmx_registered_data');
             renderInvalidLink(data.error || 'Your registration has expired or has been revoked.');
             return;
         }
         if (data.completed) {
-            console.log('[AegisTrack PWA] Stored token validated. Activating tracking dashboard.');
+            console.log('[Acktelmx PWA] Stored token validated. Activating tracking dashboard.');
             showRegistrationCompleted(data);
             if (revokeBtn) revokeBtn.classList.remove('hidden');
             if (confirmBtn) confirmBtn.classList.add('hidden');
@@ -1001,15 +1001,15 @@ async function validateStoredToken() {
             checkGeolocationPermission();
             checkPwaInstallationState();
         } else {
-            console.warn('[AegisTrack PWA] Consent request not completed. Restarting enrollment wizard.');
-            localStorage.removeItem('aegistrack_token');
-            localStorage.removeItem('aegistrack_device_id');
-            localStorage.removeItem('aegistrack_registered_data');
+            console.warn('[Acktelmx PWA] Consent request not completed. Restarting enrollment wizard.');
+            localStorage.removeItem('acktelmx_token');
+            localStorage.removeItem('acktelmx_device_id');
+            localStorage.removeItem('acktelmx_registered_data');
             window.location.reload();
         }
     } catch (error) {
-        console.warn('[AegisTrack PWA] Offline or backend unreachable, loading cached layout:', error.message);
-        const rawData = localStorage.getItem('aegistrack_registered_data');
+        console.warn('[Acktelmx PWA] Offline or backend unreachable, loading cached layout:', error.message);
+        const rawData = localStorage.getItem('acktelmx_registered_data');
         if (rawData) {
             try {
                 const cachedData = JSON.parse(rawData);
@@ -1098,13 +1098,13 @@ window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     // Stash the event so it can be triggered later.
     deferredPrompt = e;
-    console.log('[AegisTrack PWA] beforeinstallprompt event fired and stored.');
+    console.log('[Acktelmx PWA] beforeinstallprompt event fired and stored.');
     
     // Check and update buttons
     checkPwaInstallationState();
 });
 
 window.addEventListener('appinstalled', (evt) => {
-    console.log('[AegisTrack PWA] App was installed successfully.');
+    console.log('[Acktelmx PWA] App was installed successfully.');
     showPwaInstalledState();
 });

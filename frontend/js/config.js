@@ -1,5 +1,5 @@
 /**
- * AegisTrack - Global Frontend Configuration
+ * Acktelmx - Global Frontend Configuration
  * 
  * This file allows dynamic environment override for production deployments.
  * 
@@ -9,12 +9,12 @@
  * 
  * PRODUCTION DEPLOYMENT:
  * - Set window.BACKEND_URL to your deployed production backend URL (e.g., Render, Railway, etc.).
- * - Do NOT include a trailing slash. Example: "https://aegistrack-backend.onrender.com"
+ * - Do NOT include a trailing slash. Example: "https://acktelmx-backend.onrender.com"
  */
 
 const DEFAULT_BACKEND_URL = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
     ? `http://${window.location.hostname}:5000`
-    : "https://aegistrack-backend.onrender.com";
+    : "https://acktelmx-backend.onrender.com";
 
 window.BACKEND_URL = window.BACKEND_URL || DEFAULT_BACKEND_URL;
 
@@ -27,7 +27,7 @@ function applyTheme(theme) {
     try {
         localStorage.setItem(AEGIS_THEME_KEY, normalized);
     } catch (error) {
-        console.warn('AegisTrack theme persistence failed:', error);
+        console.warn('Acktelmx theme persistence failed:', error);
     }
     return normalized;
 }
@@ -52,5 +52,5 @@ window.AegisTheme = {
 initTheme();
 
 // Optional: Explicitly configure production WebSocket URL if automatic replacement fails
-// window.WS_URL = "wss://aegistrack-backend.onrender.com/ws";
+// window.WS_URL = "wss://acktelmx-backend.onrender.com/ws";
 

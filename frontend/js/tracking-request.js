@@ -1,4 +1,4 @@
-const BACKEND_URL = window.BACKEND_URL || 'https://aegistrack-backend.onrender.com';
+const BACKEND_URL = window.BACKEND_URL || 'https://acktelmx-backend.onrender.com';
 
 const requestForm = document.getElementById('trackingRequestForm');
 const previewBtn = document.getElementById('previewBtn');
@@ -129,7 +129,7 @@ function buildRegistrationUrl(token) {
 }
 
 function buildMessage(payload) {
-    return `AegisTrack Consent Request:\n` +
+    return `Acktelmx Consent Request:\n` +
         `Owner: ${payload.owner_name}\n` +
         `Purpose: ${payload.tracking_purpose}\n` +
         `Duration: ${payload.tracking_duration}\n\n` +
@@ -342,7 +342,7 @@ async function sendTrackingLink() {
             const registrationUrlVal = responseObj.registrationUrl;
             const consentExpiry = data.consent_expiry_date || inputs.consentExpiry.value || '';
 
-            const messageText = `AegisTrack
+            const messageText = `Acktelmx
 
 Device Monitoring Consent Request
 
@@ -377,7 +377,7 @@ Inside the portal you can:
 This request expires on: ${consentExpiry}
 Note: The registration link is active for 7 minutes only.
 
-AegisTrack
+Acktelmx
 Consent-Based Device Enrollment System (CDEAS)
 
 Scan QR Code to access:
@@ -570,7 +570,7 @@ function openWhatsAppWeb() {
     const ownerName = lastRequest.owner_name || lastRequest.owner || '';
     const organization = lastRequest.organization_name || lastRequest.organization || '';
 
-    const message = `AegisTrack
+    const message = `Acktelmx
 
 Device Monitoring Consent Request
 
@@ -598,7 +598,7 @@ function openWhatsAppApp() {
     const ownerName = lastRequest.owner_name || lastRequest.owner || '';
     const organization = lastRequest.organization_name || lastRequest.organization || '';
 
-    const message = `AegisTrack
+    const message = `Acktelmx
 
 Device Monitoring Consent Request
 
@@ -640,11 +640,11 @@ function openGmailCompose() {
     // Set To email recipient from the user's new notify email field, defaulting to empty
     const toEmail = lastRequest.notify_email || '';
 
-    const message = `AegisTrack
+    const message = `Acktelmx
 
 Device Monitoring Consent Request
 
-From: no-reply@aegistrack.com
+From: no-reply@acktelmx.com
 To: ${toEmail}
 
 Hello ${ownerName},
@@ -678,13 +678,13 @@ Inside the portal you can:
 This request expires on: ${consentExpiry}
 Note: The registration link is active for 7 minutes only.
 
-AegisTrack
+Acktelmx
 Consent-Based Device Enrollment System (CDEAS)
 
 Scan QR Code to access:
 ${BACKEND_URL}/tracking-requests/${lastRequest.token}/qr`.trim();
 
-    const subject = `AegisTrack: Device Monitoring Consent Request`;
+    const subject = `Acktelmx: Device Monitoring Consent Request`;
 
     // Incorporate To and suggest From for Gmail
     const gmailUrl =
@@ -718,11 +718,11 @@ function openMailClient() {
     // Set To email recipient from the user's new notify email field, defaulting to empty
     const toEmail = lastRequest.notify_email || '';
 
-    const message = `AegisTrack
+    const message = `Acktelmx
 
 Device Monitoring Consent Request
 
-From: no-reply@aegistrack.com
+From: no-reply@acktelmx.com
 To: ${toEmail}
 
 Hello ${ownerName},
@@ -756,13 +756,13 @@ Inside the portal you can:
 This request expires on: ${consentExpiry}
 Note: The registration link is active for 7 minutes only.
 
-AegisTrack
+Acktelmx
 Consent-Based Device Enrollment System (CDEAS)
 
 Scan QR Code to access:
 ${BACKEND_URL}/tracking-requests/${lastRequest.token}/qr`.trim();
 
-    const subject = `AegisTrack: Device Monitoring Consent Request`;
+    const subject = `Acktelmx: Device Monitoring Consent Request`;
     const mailtoUrl = `mailto:${toEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
 
     window.location.href = mailtoUrl;
@@ -942,7 +942,7 @@ function copyRichEmailText() {
     const consentExpiry = lastRequest.consent_expiry_date || '';
     const registrationUrl = lastRequest.registration_url || lastRequest.registrationUrl;
 
-    const emailText = `AegisTrack - Device Monitoring Authorization Request
+    const emailText = `Acktelmx - Device Monitoring Authorization Request
 
 Hello ${ownerName},
 
@@ -954,7 +954,7 @@ REQUEST DETAILS:
 • Organization: ${organization}
 • Purpose: ${purpose}
 • Duration: ${duration}
-• Requested By: AegisTrack Operator
+• Requested By: Acktelmx Operator
 • Expires On: ${consentExpiry}
 
 Please review and respond by visiting the registration portal:
@@ -971,7 +971,7 @@ SECURITY NOTICE:
 Your privacy matters. Tracking will NOT begin automatically. Location monitoring only becomes active after you review and approve the request.
 
 ---
-AegisTrack - Consent-Based Device Enrollment`;
+Acktelmx - Consent-Based Device Enrollment`;
 
     navigator.clipboard.writeText(emailText).then(() => {
         showToast('Formatted email text copied!', 'success');
@@ -996,7 +996,7 @@ async function sendDirectHtmlEmail() {
     }
     
     try {
-        const plainTextFallback = `AegisTrack Device Enrollment Consent Request:\n\nHello ${lastRequest.owner_name || 'Owner'},\n\nA monitoring request has been generated. Please review and respond by visiting the registration portal:\n${lastRequest.registration_url || lastRequest.registrationUrl}`;
+        const plainTextFallback = `Acktelmx Device Enrollment Consent Request:\n\nHello ${lastRequest.owner_name || 'Owner'},\n\nA monitoring request has been generated. Please review and respond by visiting the registration portal:\n${lastRequest.registration_url || lastRequest.registrationUrl}`;
         
         // Write the rich-formatted HTML preview to the modern browser clipboard
         const htmlBlob = new Blob([lastRequest.html_preview], { type: 'text/html' });
@@ -1011,7 +1011,7 @@ async function sendDirectHtmlEmail() {
         
         showToast('HTML Email template copied! Opening Gmail...', 'success');
         
-        const subject = `AegisTrack: Device Monitoring Consent Request`;
+        const subject = `Acktelmx: Device Monitoring Consent Request`;
         const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(toEmail)}&su=${encodeURIComponent(subject)}`;
         
         // Open Gmail Compose in a new tab
@@ -1025,11 +1025,11 @@ async function sendDirectHtmlEmail() {
         console.warn('Clipboard rich-text copy failed, falling back to plaintext content:', e.message);
         
         // Simple plain text fallback
-        const plainTextFallback = `AegisTrack Device Enrollment Consent Request:\n\nHello ${lastRequest.owner_name || 'Owner'},\n\nPlease review and respond by visiting the registration portal:\n${lastRequest.registration_url || lastRequest.registrationUrl}`;
+        const plainTextFallback = `Acktelmx Device Enrollment Consent Request:\n\nHello ${lastRequest.owner_name || 'Owner'},\n\nPlease review and respond by visiting the registration portal:\n${lastRequest.registration_url || lastRequest.registrationUrl}`;
         
         navigator.clipboard.writeText(plainTextFallback).then(() => {
             showToast('Email text copied to clipboard! Opening Gmail...', 'info');
-            const subject = `AegisTrack: Device Monitoring Consent Request`;
+            const subject = `Acktelmx: Device Monitoring Consent Request`;
             const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(toEmail)}&su=${encodeURIComponent(subject)}`;
             window.open(gmailUrl, '_blank');
             closeHtmlEmailPreview();
