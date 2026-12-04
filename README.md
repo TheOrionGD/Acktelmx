@@ -1,6 +1,26 @@
-# Acktelmx
+<table align="center" width="100%">
+  <tr>
+    <td align="center" style="border: 2px solid #C9A227; padding: 28px; background-color: #414A4C;">
 
-> A consent-first GPS telemetry, real-time WebSocket monitoring, and multi-portal device tracking platform for operators and device owners.
+      <h1 align="center">
+        <strong>Acktelmx</strong>
+      </h1>
+
+      <p align="center">
+        <em>A consent-first GPS telemetry, real-time WebSocket monitoring, and multi-portal device tracking platform for operators and device owners.</em>
+      </p>
+
+      <hr />
+
+      <p align="center">
+        <sub>
+          Built with Python, Flask, MongoDB, JavaFX &amp; Vanilla JS
+        </sub>
+      </p>
+
+    </td>
+  </tr>
+</table>
 
 <p align="center">
   <img src="image.png" alt="Acktelmx — Project Banner" width="100%" />
