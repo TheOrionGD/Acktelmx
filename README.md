@@ -1,1547 +1,705 @@
-```text
-    _               _     _____                _      
-   / \   ___  __ _ (_)___|_   _|_ __ __ _  ___| | __  
-  / _ \ / _ \/ _` || / __| | | | '__/ _` |/ __| |/ /  
- / ___ \  __/ (_| || \__ \ | | | | | (_| | (__|   <   
-/_/   \_\___|\__, ||_|___/ |_| |_|  \__,_|\___|_|\_\  
-             |___/                                      
+# Acktelmx
+
+> A consent-first GPS telemetry, real-time WebSocket monitoring, and multi-portal device tracking platform for operators and device owners.
+
+<p align="center">
+  <img src="image.png" alt="Acktelmx — Project Banner" width="100%" />
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-C9A227?style=flat-square" alt="License: MIT" /></a>
+  <img src="https://img.shields.io/badge/Status-Active%20Development-C0C0C0?style=flat-square" alt="Status: Active Development" />
+  <img src="https://img.shields.io/badge/Built%20With-Python%20%7C%20Flask%20%7C%20JavaFX%20%7C%20MongoDB-D4AF77?style=flat-square" alt="Built With: Python, Flask, JavaFX, MongoDB" />
+</p>
+
+<p align="center">
+  <strong>Consent-driven GPS tracking with dual-role JWT authentication, Haversine geofencing, Fernet-encrypted operator vaults, and real-time WebSocket telemetry.</strong>
+</p>
+
+---
+
+## 1. Project Title and Tagline
+
+### Acktelmx
+
+**Acktelmx** is a consent-first GPS telemetry, real-time WebSocket monitoring, and multi-portal device tracking platform. It enables authorized operators to create tokenized tracking requests, monitor live device coordinates, configure circular geofences, and manage encrypted operational data, while giving device owners explicit control over device enrollment and immediate consent revocation.
+
+**Tagline:** A consent-first GPS telemetry, real-time WebSocket monitoring, and multi-portal device tracking platform for operators and device owners.
+
+| Project information | Details |
+|---|---|
+| Project name | Acktelmx |
+| Project category | Full-Stack Web Application & Desktop Monitoring Client |
+| Primary domain | Consent-First GPS Telemetry & Device Tracking |
+| Development status | Active Development (Core features implemented; automated test suite & CI/CD pending) |
+| Primary language | Python (`3.11.8`), JavaScript (ES6+), Java (`11`) |
+| Main framework | Flask (`2.3.3`), JavaFX (`17.0.2`), HTML5/CSS3 PWA |
+| Repository | [https://github.com/TheOrionGD/Acktelmx](https://github.com/TheOrionGD/Acktelmx) |
+| License | MIT License |
+
+### Project identity
+
+Unlike conventional GPS tracking platforms that treat location collection as silent or operator-only, Acktelmx enforces an explicit, tokenized opt-in workflow before any device telemetry is accepted. Device owners receive a unique tracking request (via link or QR code), register their device, and retain an independent portal to inspect or revoke consent at any time, with every state change recorded in an immutable `consent_audit_logs` collection.
+
+The platform is built for two primary user groups—**Tracking Operators (`OPERATOR`)** and **Device Owners (`DEVICE_OWNER`)**—across three interfaces: a static Progressive Web App (PWA) Operator Portal, a static PWA Owner Portal, and a JavaFX 17 Desktop Dashboard (`AcktelmxDashboard.java`).
+
+### Project objectives
+
+1. Enforce explicit, tokenized device-owner consent before GPS tracking begins, with immediate revocation and audit logging.
+2. Provide real-time GPS coordinate ingestion and live WebSocket (`/ws`) broadcasting to web and desktop clients.
+3. Support circular Haversine geofencing with automated breach detection and alert generation.
+4. Separate `OPERATOR` and `DEVICE_OWNER` capabilities using JWT role claims and dedicated route guards.
+5. Protect sensitive operator records using Fernet symmetric encryption (`/vault/<module>`).
+
+---
+
+## 2. Visual Showcase
+
+### Primary application preview
+
+![Primary application preview](image.png)
+
+*Figure 1: Acktelmx project visual asset (`image.png`) included in the repository root.*
+
+### Architecture preview
+
+```mermaid
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#414A4C', 'primaryTextColor': '#E5E4E2', 'primaryBorderColor': '#D4AF77', 'lineColor': '#C0C0C0'}}}%%
+flowchart TB
+    subgraph Clients
+        WEB["Web PWA (frontend/)"]
+        JAVA["JavaFX Desktop (java-dashboard/)"]
+    end
+    subgraph Backend["Flask Backend (backend/app.py)"]
+        AUTH["JWT Auth & Role Guards"]
+        TRACK["Tracking & Consent Engine"]
+        GEO["Telemetry & Haversine Geofence"]
+        VAULT["Fernet Encrypted Vault"]
+        WS["Flask-Sock /ws"]
+        PROXY["Groq AI Proxy"]
+    end
+    subgraph Data["Persistence & External"]
+        MONGO[("MongoDB (acktelmx)")]
+        GROQ["Groq API"]
+        NOTIFY["SMTP / Twilio / SMS"]
+    end
+    WEB -->|HTTP/JWT & WS| Backend
+    JAVA -->|HTTP/JWT & WS| Backend
+    Backend --> MONGO
+    PROXY --> GROQ
+    TRACK --> NOTIFY
 ```
-### Consent-Based Device Monitoring, Communication & Multi-Device Management Platform
-<div align="center">
 
-### Project Status & Metrics
+*Figure 2: Decoupled client-server architecture connecting the Web PWA and JavaFX desktop client to the Flask REST/WebSocket backend, MongoDB, and external services (from `ARCHITECTURE.md`).*
 
-[![Release Version](https://img.shields.io/badge/release-v2.1.0-blue.svg?style=for-the-badge)](https://github.com/OrionGD/Acktelmx)
-[![Build Status](https://img.shields.io/badge/build-passing-brightgreen.svg?style=for-the-badge)](#)
-[![License](https://img.shields.io/badge/license-MIT-blue.svg?style=for-the-badge)](https://github.com/OrionGD/Acktelmx/blob/main/LICENSE)
-[![Security Policy](https://img.shields.io/badge/security-compliant-green.svg?style=for-the-badge)](#)
-[![GDPR Compliance](https://img.shields.io/badge/GDPR-compliant-blue.svg?style=for-the-badge)](#)
+### Visual asset information
 
-### Technology Stack
-
-**Frontend**
-
-[![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
-[![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/CSS)
-[![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
-[![Leaflet](https://img.shields.io/badge/Leaflet-199900?style=for-the-badge&logo=leaflet&logoColor=white)](https://leafletjs.com/)
-[![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://vercel.com/)
-
-**Backend & Database**
-
-[![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![Flask](https://img.shields.io/badge/Flask-000000?style=for-the-badge&logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
-[![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white)](https://www.mongodb.com/)
-[![WebSockets](https://img.shields.io/badge/WebSockets-010101?style=for-the-badge&logo=socket.io&logoColor=white)](#)
-[![JWT](https://img.shields.io/badge/JWT-000000?style=for-the-badge&logo=json-web-tokens&logoColor=white)](#)
-[![Render](https://img.shields.io/badge/Render-46E3B7?style=for-the-badge&logo=render&logoColor=white)](https://render.com/)
-[![Gunicorn](https://img.shields.io/badge/Gunicorn-499848?style=for-the-badge&logo=gunicorn&logoColor=white)](https://gunicorn.org/)
-
-**Desktop Dashboard**
-
-[![Java](https://img.shields.io/badge/Java-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](https://www.oracle.com/java/)
-[![JavaFX](https://img.shields.io/badge/JavaFX-FF0000?style=for-the-badge&logo=java&logoColor=white)](#)
-[![Maven](https://img.shields.io/badge/Maven-C71A36?style=for-the-badge&logo=apache-maven&logoColor=white)](https://maven.apache.org/)
-
-</div>
-<img src="image.png" alt="Image">
----
-
-## 2. Executive Summary
-
-Acktelmx is a modern, enterprise-grade Consent-Based Device Monitoring, Communication, and Multi-Device Management Platform. Engineered specifically to meet the security, transparency, and data governance demands of today's corporate environments, Acktelmx bridges the gap between active security oversight and individual data sovereignty. The platform serves as a complete command-and-control dashboard for administrators and operators while giving device owners full visibility over when, how, and by whom they are being tracked.
-
-At its core, Acktelmx operates on a **zero-trust consent lifecycle**. Unlike traditional mobile device management (MDM) software or surveillance programs that execute silently in the background, Acktelmx enforces explicit consent tracking loops. Every device monitored under the platform must be registered through an active confirmation process initiated by the owner. The platform is ideal for corporate asset fleets, transport logistics, high-value courier services, field team coordination, and security-sensitive organizations seeking regulatory compliance under GDPR, CCPA, and regional privacy acts.
+- **Main interface:** Multi-portal static web application (`frontend/landing-page.html`, `frontend/operator/`, `frontend/owner/`, `frontend/enrollment/`) plus a JavaFX 17 desktop client (`java-dashboard/`).
+- **Navigation:** Role-separated portals for Operators (`/operator/dashboard.html`, `live-monitor.html`, `devices.html`, `geofences.html`, `tracking-requests.html`, `owners.html`, `communications.html`, `ai-assistant.html`, `settings.html`) and Device Owners (`/owner/dashboard.html`, `live-tracking.html`, `devices.html`, `consent-management.html`, `chat.html`, `ai-assistant.html`, `settings.html`).
+- **Primary workflow:** Operator creates a tokenized tracking request -> Device Owner enrolls via token/QR -> Live GPS telemetry streams via HTTP POST and `/ws` -> Geofence evaluation & alerts.
+- **Design characteristics:** Custom CSS3 styling (`frontend/css/`, `java-dashboard/style.css`) with PWA manifest (`frontend/manifest.json`) and service worker (`frontend/sw.js`).
+- **Note on screenshots:** No `assets/documentation/screenshots/` directory exists in the repository; `image.png` and `favicon.png` are the only image assets currently committed.
 
 ---
 
-## 3. Problem Statement
+## 3. About the Project
 
-Organizations deploying device-monitoring solutions face a combination of technical, regulatory, and operational bottlenecks:
+### Project overview
 
-1. **Invasive Surveillance & Legal Liability**: Traditional tracking solutions often operate without the explicit knowledge or continuous consent of the device user. This silent operation breaches modern regulatory frameworks such as GDPR (Article 6 - Lawfulness of processing) and CCPA, exposing corporations to severe litigation and compliance penalties.
-2. **Brittle Consent Mechanisms**: When consent is managed, it is typically treated as a static, one-time checkbox at setup. There is no active mechanism for users to temporarily suspend telemetry tracking, view active session tracking parameters, or revoke consent in real time without removing the MDM package or MDM profiles entirely.
-3. **Operational Communication Silos**: During field operations, tracking coordinates exist in isolation from text communication. Operators overseeing field assets must juggle separate applications to contact device owners, resulting in communication delays when coordinates breach warning boundaries or during emergency tracking states.
-4. **Complex Multi-Device Topologies**: Field agents and fleet operators often manage multiple distinct devices simultaneously (e.g., cell phones, logistics scanners, vehicle trackers). Mapping and tracking these complex device-to-user relationships securely under unified identity registries without heavy directory synching is a persistent system design challenge.
+Acktelmx is a full-stack, consent-first GPS telemetry and device tracking platform. It combines a Python/Flask REST and WebSocket backend (`backend/app.py`), a MongoDB document store (`acktelmx` database), a multi-portal static HTML5/CSS3/Vanilla JS Progressive Web App (`frontend/`), and a Java 11 / JavaFX 17.0.2 desktop monitoring client (`java-dashboard/`).
+
+### Problem statement
+
+Conventional GPS tracking systems often lack transparent device-owner consent, verifiable audit trails, or strict role-separated access controls. Operators need real-time visibility into monitored devices and geofence breaches, whereas device owners require explicit opt-in workflows and immediate, verifiable consent revocation.
+
+### Proposed solution
+
+Acktelmx addresses this by requiring every tracked device to be enrolled through a tokenized tracking request (`POST /tracking-requests`), optionally shared via QR code, email, or SMS. Once enrolled, the device owner can inspect their device status (`GET /my-device`), toggle consent (`POST /my-device/consent`), or revoke consent (`POST /consent/revoke`), with every action logged in `consent_audit_logs`. Operators monitor live coordinates over WebSockets (`/ws`), configure circular Haversine geofences (`POST /geofence`), and store sensitive operational records in a Fernet-encrypted vault (`/vault/<module>`).
+
+### Target audience
+
+| Audience | Requirement | Relevant functionality |
+|---|---|---|
+| Tracking Operators (`OPERATOR`) | Create tracking requests, monitor live locations, manage geofences, and review alerts | Operator Portal (`frontend/operator/`), `/tracking-requests`, `/geofence`, `/alerts`, `/vault/<module>` |
+| Device Owners (`DEVICE_OWNER`) | Explicit opt-in enrollment, visibility into own device, and immediate consent revocation | Enrollment Portal (`frontend/enrollment/`), Owner Portal (`frontend/owner/`), `/my-device`, `/consent/revoke` |
+| Desktop Operators | Native desktop monitoring connected to the live backend | JavaFX Desktop Client (`java-dashboard/src/main/.../AcktelmxDashboard.java`) |
+
+### Project scope
+
+**Included in the current implementation**
+
+- Dual-role JWT authentication (`OPERATOR` and `DEVICE_OWNER`) with 20-minute access tokens and 7-day refresh tokens.
+- Tokenized tracking requests with QR code generation (`qrcode` + `Pillow`), SMTP email dispatch, and Twilio/SMS gateway integration.
+- Device enrollment, consent management, and immutable `consent_audit_logs`.
+- Real-time GPS coordinate ingestion (`POST /device-location`, `POST /location`) and WebSocket (`/ws`) broadcasting.
+- Circular Haversine geofencing (`POST /geofence`, `GET /geofence/<device_id>`) and breach alerts (`GET /alerts`).
+- Fernet-encrypted operator vault (`/vault/<module>`) and Groq AI assistant proxy (`POST /proxy/groq`).
+- Multi-portal static PWA frontend and JavaFX 17 desktop client.
+
+**Partially implemented**
+
+- Automated testing: Manual/diagnostic scripts exist in `test/` (`api_test.js`, `clear_db.py`, `view_db.py`, `collection .py`), but an automated `pytest` unit/integration suite is not yet implemented.
+- Deployment: Render (`backend/Procfile`) and Vercel (`frontend/vercel.json`) configurations are present, but CI/CD workflows are not yet configured.
+
+**Outside the current implementation**
+
+- Multi-worker distributed rate limiting (currently uses in-memory `memory://` storage).
+- Modularized Flask Blueprints (backend logic currently resides in `backend/app.py`).
+
+### Current implementation status
+
+All core backend endpoints, MongoDB collections, frontend portals, and the JavaFX desktop client are implemented in the repository. Automated test coverage and CI/CD pipelines remain pending.
 
 ---
 
-## 4. Solution Overview
+## 4. Why This Project Matters
 
-Acktelmx addresses these industrial bottlenecks by establishing an integrated, multi-portal application designed around a transparent **Consent Enrollment Gateway**:
+### Practical problem
 
-* **Consent-First Telemetry**: Tracking coordinates cannot be received by the backend ingestion engine unless an active, cryptographically verified consent flag is associated with the device.
-* **Separation of Concerns**: Four distinct, customized user interfaces (Landing Page, Unified Auth Gateway, Operator Console, and Device Owner Portal) ensure that actors interact only with relevant, authorized views and datasets.
-* **Synchronized WebSockets**: Real-time communication pipelines bind spatial coordinates, geofencing breaches, and interactive chats into a single event-driven UI, eliminating message latency.
-* **User Sovereignty Controls**: The Device Owner Portal provides instant controls allowing users to pause, resume, or permanently revoke tracking, automatically destroying device-specific tracking tokens and secrets.
-* **Adaptive Theme System**: Built-in dark/light mode toggle persisted to local storage, enabling users to customize their interface while maintaining consistent design tokens across all portals.
+Location tracking without explicit consent and auditability creates privacy risks, regulatory exposure, and trust deficits between fleet/operations teams and device owners.
+
+### Existing challenges
+
+1. **Opaque tracking enrollment:** Many tracking tools lack a clear, tokenized opt-in handshake between operator and device owner.
+2. **Missing consent auditability:** Without an immutable log of consent grants and revocations, compliance and accountability are difficult to verify.
+3. **Single-role or flat access models:** Mixing operator administration with device-owner controls risks unauthorized data access or unintended telemetry exposure.
+
+### Project approach
+
+Acktelmx separates `OPERATOR` and `DEVICE_OWNER` capabilities at the JWT claim level (`add_claims_to_access_token`) and enforces them with `operator_required()` and `owner_required()` decorators. Telemetry ingestion, geofence evaluation, and WebSocket broadcasting are unified in `backend/app.py`, while sensitive operator modules are encrypted at rest using Fernet (`PBKDF2HMAC` with SHA-256).
+
+### Expected benefits
+
+| Area | Expected benefit | Implementation evidence |
+|---|---|---|
+| Consent & Compliance | Explicit opt-in and verifiable consent history | `tracking_requests`, `device_registrations`, `consent_audit_logs` in `backend/app.py` |
+| Real-Time Visibility | Low-latency coordinate updates across web and desktop | `Flask-Sock` `/ws` endpoint and `frontend/js/live-monitor.js` |
+| Data Security | Role-isolated APIs and encrypted operator storage | `operator_required()`, `owner_required()`, and `/vault/<module>` |
+
+### Limitations and practical considerations
+
+- `backend/app.py` is a single 2,568-line file, which increases maintenance overhead until refactored into Flask Blueprints.
+- `Flask-Limiter` uses `memory://` storage, so rate limits are not shared across multiple Gunicorn workers.
+- `get_vault_cipher()` uses a static salt (`b'acktelmx_security_salt'`), and `JWT_SECRET_KEY` falls back to `'change-this-secret'` if unset in the environment.
 
 ---
 
 ## 5. Key Features
 
-### Consent-Based Enrollment
-Operators generate secure, time-limited invitation links with token payloads. The device owner must review the parameters of the tracking request—including who is requesting it, the business purpose, and the tracking duration—and actively accept the conditions to register the device.
+### Feature 01 — Dual-Role JWT Authentication
 
-### Live Device Tracking
-Leverages high-accuracy GPS geolocation APIs via active client watch streams. Telemetry is formatted, authenticated using unique device API keys, and pushed in real time to the server for distribution to operator map interfaces.
+**Purpose:** Separate operator and device-owner access across all API endpoints.
 
-### Multi-Device Ownership
-Enables users to register and manage multiple devices (e.g., primary smartphones, secondary logistics tablets, fleet vehicle units) under a single owner account, controlling tracking states individually for each device.
+**Description:** Supports operator registration and login (`/auth/register`, `/auth/login`), device-owner login (`/auth/owner-login`), and token refresh (`/auth/refresh`) using `Flask-JWT-Extended` and `pbkdf2_sha256` password hashing.
 
-### Role-Based Access Control (RBAC)
-Enforces strict server-side access control using cryptographically signed JSON Web Tokens (JWT). All REST APIs and WebSockets check permissions to segregate Operator actions from Owner controls. Origin-based CORS validation ensures that only authorized frontend domains can access the backend API.
+**How it works:**
 
-### Adaptive Theme System
-Built-in dark/light mode toggle accessible from every portal. Theme preference is persisted to browser local storage and synchronized across all sessions. CSS custom properties (`--bg`, `--text`, `--accent`, etc.) adapt globally, providing WCAG-compliant contrast ratios in both modes.
+1. Client submits credentials to `/auth/login` or `/auth/owner-login`.
+2. Backend verifies the `pbkdf2_sha256` hash against the `users` collection.
+3. Backend issues a 20-minute JWT access token (with `role`, `operatorId`, `ownerId`, `deviceId` claims) and a 7-day refresh token.
 
-### Operator Portal
-A feature-rich command desk containing metric KPI panels, invite wizards, active tracking lists, real-time alerts, interactive Leaflet maps with custom canvas markers, and communication sidebars. Fully responsive with dark/light theme support.
+**Technical implementation:** `Flask-JWT-Extended==4.4.4`, `passlib==1.7.4`, `operator_required()`, `owner_required()`.
 
-### Device Owner Portal
-A mobile-first, responsive control panel showing the current tracking status (Active, Paused, or Revoked), active coordinates, connected operator details, and instant pause/resume tracking triggers. Theme-aware UI adapts to user preference.
+**User benefit:** Prevents privilege escalation between device owners and tracking operators.
 
-### Real-Time Communication
-An integrated WebSockets chat tool. It features typing indicators, message histories, status badges, and browser-level notification overlays to keep field agents and command desks aligned.
-
-### AI Assistant
-Integrated context-aware natural language interfaces. The Owner AI resolves privacy and tracking policy questions, while the Operator AI provides quick telemetry status analysis and event summarization.
-
-### Geofencing
-Allows operators to configure circular boundaries directly on map interfaces. The backend coordinates-matching engine tracks boundary crossings and triggers immediate alerts.
-
-### Security & Audit Logging
-Enforces PBKDF2 password hashing, secure rate-limiting on endpoints, input validation, and symmetrical encryption (Fernet) for storing sensitive system logs in MongoDB Atlas. Origin-based CORS headers prevent unauthorized cross-origin requests.
+**Implementation status:** `IMPLEMENTED_AND_VERIFIED`
 
 ---
 
-## 6. System Architecture
+### Feature 02 — Tokenized Tracking Requests & Invitations
 
-Acktelmx utilizes an event-driven, decoupled client-server architecture designed for high availability and low latency.
+**Purpose:** Initiate consent-first device tracking via unique tokens.
 
-### High-Level Architecture
+**Description:** Operators create tracking requests (`POST /tracking-requests`) and share them as links, QR codes (`GET /tracking-requests/<token>/qr`), emails (`POST /tracking-requests/<token>/send-email`), or SMS messages.
+
+**How it works:**
+
+1. Operator submits a tracking request with target details.
+2. Backend generates a unique token stored in `tracking_requests`.
+3. Operator dispatches the invitation via QR code, SMTP email, or Twilio/SMS gateway.
+
+**Technical implementation:** `qrcode==7.4.2`, `Pillow==10.1.0`, `smtplib`, `requests==2.31.0`.
+
+**User benefit:** Ensures every tracking session begins with an explicit, traceable invitation.
+
+**Implementation status:** `IMPLEMENTED_AND_VERIFIED`
+
+---
+
+### Feature 03 — Device Enrollment & Consent Management
+
+**Purpose:** Allow device owners to enroll devices and control tracking consent.
+
+**Description:** Device owners register via token (`POST /device-registrations`), view their device (`GET /my-device`), update consent (`POST /my-device/consent`), or revoke consent (`POST /consent/revoke`).
+
+**How it works:**
+
+1. Device owner opens the enrollment link (`frontend/enrollment/device-registration.html`).
+2. Submitting the form creates a record in `device_registrations` and `devices`.
+3. Every consent grant or revocation writes an entry to `consent_audit_logs`.
+
+**Technical implementation:** `frontend/enrollment/`, `frontend/owner/consent-management.html`, MongoDB `consent_audit_logs`.
+
+**User benefit:** Gives device owners full transparency and immediate control over their location data.
+
+**Implementation status:** `IMPLEMENTED_AND_VERIFIED`
+
+---
+
+### Feature 04 — Live Telemetry & WebSocket Broadcasting
+
+**Purpose:** Stream real-time GPS coordinates to monitoring dashboards.
+
+**Description:** Devices post coordinates to `POST /device-location` or `POST /location`, which are persisted in `locations` and broadcast over `/ws` to connected web and JavaFX clients.
+
+**How it works:**
+
+1. Device sends `lat`, `lng`, and `timestamp` to the ingestion endpoint.
+2. Backend validates the device and stores the coordinate in `locations`.
+3. Backend broadcasts the update to all active `/ws` WebSocket clients.
+
+**Technical implementation:** `Flask-Sock==0.6.0`, `gevent==23.9.1`, `gevent-websocket==0.10.1`, `frontend/js/live-monitor.js`.
+
+**User benefit:** Provides real-time location visibility without polling overhead.
+
+**Implementation status:** `IMPLEMENTED_AND_VERIFIED`
+
+---
+
+### Feature 05 — Circular Haversine Geofencing & Alerts
+
+**Purpose:** Detect when a tracked device exits or breaches a configured geographic boundary.
+
+**Description:** Operators configure circular geofences (`POST /geofence`, `GET /geofence/<device_id>`) defined by center coordinates and radius, and retrieve breach alerts (`GET /alerts`).
+
+**How it works:**
+
+1. Operator defines a geofence (`lat`, `lng`, `radius`) for a device.
+2. On each location update, the backend computes Haversine distance from the geofence center.
+3. If the distance exceeds `radius`, an alert is recorded in `alerts`.
+
+**Technical implementation:** Haversine distance calculation in `backend/app.py`, MongoDB `geofences` and `alerts` collections.
+
+**User benefit:** Automates boundary monitoring and incident alerting.
+
+**Implementation status:** `IMPLEMENTED_AND_VERIFIED`
+
+---
+
+### Feature 06 — Fernet-Encrypted Operator Vault
+
+**Purpose:** Protect sensitive operator operational data at rest.
+
+**Description:** Stores and retrieves encrypted module payloads (`POST /vault/<module>`, `GET /vault/<module>`) across `vault_analytics`, `vault_threats`, `vault_logs`, `vault_files`, `vault_operators`, and `vault_config`.
+
+**How it works:**
+
+1. Operator submits module data to `/vault/<module>`.
+2. `get_vault_cipher()` derives a Fernet key using `PBKDF2HMAC` (SHA-256, 100,000 iterations).
+3. Encrypted payloads are stored in the corresponding `vault_*` MongoDB collection.
+
+**Technical implementation:** `cryptography==41.0.3` (`Fernet`, `PBKDF2HMAC`).
+
+**User benefit:** Protects sensitive operational records even if raw database documents are inspected.
+
+**Implementation status:** `IMPLEMENTED_AND_VERIFIED`
+
+---
+
+### Feature 07 — Groq AI Assistant Proxy & JavaFX Desktop Client
+
+**Purpose:** Provide AI-assisted operational queries and a native desktop monitoring interface.
+
+**Description:** Authenticated users can send AI queries through `POST /proxy/groq` (forwarded to Groq API), and operators can run the JavaFX 17 desktop client (`AcktelmxDashboard.java`) which reads `backend/.env` and connects to the backend APIs and `/ws`.
+
+**Technical implementation:** `requests==2.31.0` (Groq proxy), Java 11 + JavaFX `17.0.2` + Jackson `2.15.2` (`java-dashboard/`).
+
+**User benefit:** Adds AI query support without exposing `GROQ_API_KEY` to clients, plus a standalone desktop monitoring option.
+
+**Implementation status:** `IMPLEMENTED_AND_VERIFIED`
+
+---
+
+### Feature inventory
+
+| Feature | Module | Status | Verification evidence |
+|---|---|---|---|
+| Dual-Role JWT Auth | `backend/app.py` | Implemented | `/auth/register`, `/auth/login`, `/auth/owner-login`, `/auth/refresh` |
+| Tracking Requests & QR/Email/SMS | `backend/app.py`, `frontend/operator/` | Implemented | `/tracking-requests`, `/tracking-requests/<token>/qr`, `/send-email` |
+| Device Enrollment & Consent | `backend/app.py`, `frontend/enrollment/`, `frontend/owner/` | Implemented | `/device-registrations`, `/my-device/consent`, `/consent/revoke` |
+| Live Telemetry & WebSockets | `backend/app.py`, `frontend/js/live-monitor.js` | Implemented | `/device-location`, `/location`, `/ws` |
+| Haversine Geofencing & Alerts | `backend/app.py`, `frontend/operator/geofences.html` | Implemented | `/geofence`, `/geofence/<device_id>`, `/alerts` |
+| Fernet Encrypted Vault | `backend/app.py` | Implemented | `/vault/<module>` |
+| Groq AI Assistant Proxy | `backend/app.py`, `frontend/*/ai-assistant.html` | Implemented | `/proxy/groq` |
+| JavaFX Desktop Dashboard | `java-dashboard/` | Implemented | `AcktelmxDashboard.java`, `pom.xml` |
+
+---
+
+## 6. How It Works
+
+### System execution overview
+
+When started via `run-system.bat` (or manually), the Flask backend loads environment variables from `backend/.env`, connects to MongoDB (`MONGODB_URI` with automatic fallback to `mongodb://localhost:27017/`), initializes indexes, and starts the HTTP + WebSocket server. The static frontend is served via `frontend/serve.py` (or Vercel in production), and the optional JavaFX desktop client launches via Maven/JAR.
+
+### Primary execution lifecycle
+
 ```mermaid
-graph TD
-    Client[Web Browser Frontend Vercel] -->|HTTPS/WSS| Backend[Flask API Server Render]
-    Backend -->|PyMongo| DB[(MongoDB Atlas Cloud)]
-    JFX[JavaFX Desktop Dashboard] -->|HTTP/WebSockets| Backend
+flowchart TD
+    A["Application Startup (backend/app.py)"] --> B["Load .env & Connect MongoDB (acktelmx)"]
+    B --> C["Create Indexes & Default Operator"]
+    C --> D["Client Authenticates (/auth/login or /auth/owner-login)"]
+    D --> E["JWT Issued with Role Claims (OPERATOR / DEVICE_OWNER)"]
+    E --> F["Operator Creates Tracking Request (/tracking-requests)"]
+    F --> G["Owner Enrolls Device (/device-registrations)"]
+    G --> H["Device Sends GPS Telemetry (/device-location)"]
+    H --> I["Store in locations & Evaluate Haversine Geofence"]
+    I --> J["Broadcast via /ws & Trigger Alerts if Breached"]
 ```
 
-### Component Diagram
-```mermaid
-graph TB
-    subgraph Frontend [Static HTML5/CSS3/Vanilla JS]
-        UI[User Interface Portals]
-        API_Cli[AegisAPI Wrapper]
-        WS_Cli[AegisWS Client]
-    end
-    subgraph Backend [Flask Kernel Server]
-        Auth[Auth Middleware]
-        Telemetry[Telemetry Ingestion]
-        Socket[WebSocket Sock Handler]
-        Crypto[Fernet Vault Cryptography]
-    end
-    UI --> API_Cli
-    API_Cli --> Auth
-    WS_Cli --> Socket
-    Auth --> Crypto
-    Crypto --> DB[(MongoDB Atlas)]
-```
+### Request processing
 
-### Data Flow Diagram
-```mermaid
-sequenceDiagram
-    participant Device as Owner Device Browser
-    participant Server as Flask API Server
-    participant DB as MongoDB Atlas
-    participant Op as Operator Portal
-
-    Device->>Server: POST /location (lat, lng, accuracy, api_key)
-    Server->>Server: Verify API Key & Active Consent
-    Server->>DB: Write Location Document
-    Server->>Op: Broadcast WebSocket: location_update (JSON Payload)
-```
-
-### Request Lifecycle
-```mermaid
-graph TD
-    Request[Incoming Request] --> Headers{Check JWT Headers}
-    Headers -->|Invalid| Redirect[Redirect to Login]
-    Headers -->|Valid| RBAC{Role Verification}
-    RBAC -->|Operator| OpRoutes[Load Operator Portal API]
-    RBAC -->|Owner| OwnRoutes[Load Device Owner API]
-    OpRoutes --> DB[Database Read/Write]
-    OwnRoutes --> DB
-```
-
-### Technology Stack
-
-The Acktelmx platform leverages a modern, decoupled, and secure technology stack designed for performance, scalability, and ease of deployment.
-
-```text
-+---------------------------------------------------------------------------------+
-|                                 Front-End Client                                |
-|        [Vanilla HTML5]  +  [Vanilla CSS3 (design-system.css)]  +  [ES6+ JS]     |
-|              [Leaflet.js (Map Grid)]  +  [CartoDB Dark Tile layers]             |
-+---------------------------------------------------------------------------------+
-                                         |
-                                         | (HTTPS / Secure WebSockets)
-                                         v
-+---------------------------------------------------------------------------------+
-|                                  Backend Engine                                 |
-|            [Python Flask (API Gateway)]  +  [Flask-Sock (WebSockets)]           |
-|                [Flask-JWT-Extended]  +  [Flask-Limiter (Rate Limit)]            |
-+---------------------------------------------------------------------------------+
-                                         |
-                                         | (PyMongo Connection Pool)
-                                         v
-+---------------------------------------------------------------------------------+
-|                                Database & Storage                               |
-|                  [MongoDB Atlas]  +  [Fernet Symmetric Vault]                   |
-+---------------------------------------------------------------------------------+
-```
-
-#### Frontend (Client-Side)
-* **Core Languages**: Vanilla HTML5, Semantic Markup, CSS3, and Modern JavaScript (ES6+).
-* **Language Selection Rationale (JavaScript / ES6+)**: Chosen for native browser compatibility without heavy transpilation or client-side bundles, ensuring instant loads on mobile devices. Its event loop and asynchronous support (async/await) make it perfect for managing real-time tracking updates, WebSockets connection states, and dynamic leaflet canvas updates.
-* **Mapping Engine**: [Leaflet.js](https://leafletjs.com/) for interactive, lightweight canvas-based map rendering, utilizing custom map markers and vector layers.
-* **Map Tile Provider**: CartoDB Dark Matter tile set for a premium, dark-mode visual interface.
-* **WebSocket Integration**: Native Browser WebSockets API (`AegisWS`) with custom reconnect handling and message queuing.
-* **Layout & Responsiveness**: Vanilla CSS Grid & Flexbox, built with a mobile-first design system utilizing CSS custom properties for both dark and light themes.
-* **Theme System**: Centralized dark/light mode using `:root[data-theme="light"]` and `:root[data-theme="dark"]` CSS selectors. Runtime theme toggle persisted via `localStorage` and exposed via `window.AegisTheme` API.
-* **Environment Configuration**: Backend URL resolved at runtime from `.env` variables, supporting separate development and production endpoints. Automatic fallback to `http://localhost:5000` for local development.
-* **Hosting**: Vercel for fast, static edge distribution.
-
-#### Backend (Server-Side)
-* **API Framework**: Python [Flask](https://flask.palletsprojects.com/) as the lightweight API Gateway and controller manager.
-* **Language Selection Rationale (Python)**: Selected for its rapid development, high readability, and rich ecosystem of security and cryptography modules. Python simplifies PyMongo connectivity, secure rate-limiting, and Fernet log encryption, keeping the backend codebase lightweight, secure, and easy to audit for security regulations.
-* **WSGI Server**: [Gunicorn](https://gunicorn.org/) for production-grade concurrency handling on Render.
-* **Real-time Engine**: [Flask-Sock](https://github.com/mgood/flask-sock) for lightweight, standard-compliant WebSocket server connections.
-* **Security & Tokens**: [Flask-JWT-Extended](https://flask-jwt-extended.readthedocs.io/) for cryptographically signed access and refresh token management.
-* **Rate Limiting**: [Flask-Limiter](https://flask-limiter.readthedocs.io/) to prevent brute-force attacks and abuse on sensitive auth and ingestion endpoints.
-* **CORS Management**: Origin-based CORS validation using environment variables. Dynamically builds allowed origins from `FRONTEND_URL`, `DEV_FRONTEND_URL`, and hardcoded localhost entries. Rejects requests from unauthorized origins with proper `Access-Control-Allow-Origin` headers.
-
-#### Database (Data Layer)
-* **Database Engine**: [MongoDB Atlas](https://www.mongodb.com/atlas/database) for scalable document storage and high-throughput write performance of geolocation coordinates.
-* **Python Driver**: `PyMongo` for native, thread-safe database connection pooling.
-* **Encryption Vault**: [Cryptography (Fernet)](https://cryptography.io/en/latest/fernet/) for AES-128 symmetric key encryption of audit logs and PII (Personally Identifiable Information).
-
-#### Desktop Client (Operational Monitor)
-* **Framework**: JavaFX 17+ with OpenJFX for a cross-platform, hardware-accelerated desktop supervisor dashboard.
-* **Language Selection Rationale (Java)**: Java was selected for the tactical desktop dashboard to guarantee cross-platform compatibility across Windows, Linux, and macOS. JavaFX leverages hardware acceleration, which is critical for rendering concurrent real-time coordinate updates and multi-vehicle routing paths smoothly without CPU resource exhaustion.
-* **Build System**: Maven for automated dependency and lifecycle management.
+1. **Input:** JSON payloads over HTTP/HTTPS or WebSocket frames on `/ws`, accompanied by `Authorization: Bearer <token>` for protected routes.
+2. **Validation:** `Flask-JWT-Extended` validates token signatures and role claims (`operator_required()`, `owner_required()`); `Flask-Limiter` enforces `1000/day` and `200/hour` limits.
+3. **Processing:** `backend/app.py` executes business logic (token generation, Haversine distance math, Fernet encryption, or Groq proxy forwarding).
+4. **Persistence:** `PyMongo` reads/writes to the `acktelmx` MongoDB database.
+5. **Response:** JSON responses with HTTP status codes, PNG binary streams for QR codes, or WebSocket broadcast messages.
+6. **Error handling:** Returns structured JSON error responses (`400`, `401`, `403`, `404`, `429`, `500`) and falls back to local MongoDB if `MONGODB_URI` is unreachable.
 
 ---
 
-## 7. User Roles
+## 7. Technology Stack
 
-Acktelmx enforces distinct behavioral permissions, security contexts, and user interfaces based on roles:
+### Technology overview
 
-### Operator
-* **Permissions**: Access to invite creation, geofence configuration, alerts database, and global device records.
-* **Responsibilities**: Initiating consent-based enrollment requests, monitoring fleet positions, verifying geofences, and responding to owner notifications.
-* **Capabilities**: Access to the Operator Console, Leaflet canvas mapping dashboard, AI operator assistant, and operational communication directory.
+| Layer | Technology | Version | Purpose |
+|---|---|---|---|
+| Language | Python / JS / Java | `3.11.8` / ES6+ / `11` | Backend, Web PWA, and Desktop Client |
+| Frontend | HTML5 / CSS3 / Vanilla JS | — | Multi-portal PWA (`manifest.json`, `sw.js`) |
+| Backend | Flask | `2.3.3` | HTTP REST API framework |
+| WebSockets | Flask-Sock + Gevent | `0.6.0` / `23.9.1` | Real-time `/ws` telemetry broadcasting |
+| Database | MongoDB (`PyMongo`) | `4.8.0` | Document store (`acktelmx` database) |
+| Authentication | Flask-JWT-Extended + Passlib | `4.4.4` / `1.7.4` | Dual-role JWT & `pbkdf2_sha256` hashing |
+| Encryption | Cryptography (`Fernet`) | `41.0.3` | Symmetric vault encryption (`/vault/<module>`) |
+| Desktop Client | JavaFX + Jackson | `17.0.2` / `2.15.2` | Native desktop monitoring (`java-dashboard/`) |
+| Deployment | Gunicorn / Vercel | `21.2.0` / v2 | Production WSGI & static hosting |
 
-### Device Owner
-* **Permissions**: Access to registered device metadata, coordinate controls, and message channels.
-* **Responsibilities**: Accepting enrollment terms, enabling client location services, and maintaining contact with active operators.
-* **Capabilities**: Access to the Mobile Device Owner Portal, dynamic pause/resume/revoke toggles, personal tracking log viewer, and owner-facing chat system.
+### External integrations
 
----
-
-## 8. Role-Based Access Control (RBAC) Model
-
-Permissions are verified using standard authorization matrices. Every HTTP request requires a cryptographically validated JWT session header containing the role claims.
-
-### Access Matrix
-
-| Module / Route | Operator | Device Owner | Unauthenticated |
-| :--- | :--- | :--- | :--- |
-| **Landing Page (`/landing-page`)** | View | View | View |
-| **Auth Selector (`/auth/login`)** | View | View | View |
-| **Operator Dashboard (`/operator/*`)** | Full Access | Denied (Redirect) | Denied (Redirect) |
-| **Owner Dashboard (`/owner/*`)** | Denied (Redirect) | Full Access | Denied (Redirect) |
-| **Telemetry Ingestion (`/location`)** | Denied (403) | API Key Access | Denied (401) |
-| **System Settings (`/operator/settings`)** | Write API Config | Denied (Redirect) | Denied (Redirect) |
-
-### Permission Model
-Authorization checks are implemented server-side via custom decorator patterns that intercept requests before executing route controllers:
-
-```python
-from functools import wraps
-from flask_jwt_extended import get_jwt, verify_jwt_in_request
-from flask import jsonify
-
-def role_required(required_role):
-    def decorator(fn):
-        @wraps(fn)
-        def wrapper(*args, **kwargs):
-            verify_jwt_in_request()
-            claims = get_jwt()
-            if claims.get("role") != required_role:
-                return jsonify({"error": "Unauthorized role access"}), 403
-            return fn(*args, **kwargs)
-        return wrapper
-    return decorator
-```
-
-### Route Protection
-Client-side redirection and verification are managed inside the [auth.js](file:///e:/Projects/Acktelmx/frontend/assets/js/auth.js) runtime script, checking local storage sessions on window load to prevent unauthorized render routines.
+| Integration | Purpose | Connection method | Status |
+|---|---|---|---|
+| MongoDB Atlas / Local | Primary document persistence | `PyMongo` (`MONGODB_URI` / `localhost:27017`) | Active |
+| Groq API | AI assistant query proxy | HTTPS REST (`POST /proxy/groq`) | Optional (`GROQ_API_KEY`) |
+| SMTP Server | Tracking request email invitations | `smtplib` (TLS port `587`) | Optional (`SMTP_*`) |
+| Twilio / SMS Gateway | Tracking request SMS invitations | HTTPS REST (`requests`) | Optional (`TWILIO_*` / `SMS_*`) |
 
 ---
 
-## 9. Application Modules
+## 8. Application Preview
 
-### Landing Page
-A promotional and interface landing layout designed using interactive CSS transitions and flex layouts. It features operational flow explanations, SVG graphs, dynamic navigation elements, and portal shortcuts.
+### Interface overview
 
-### Authentication System
-A unified authentication interface supporting separate credentials schemas for operators (username/password) and owners (email/password), generating cryptographically sealed JWT cookies and local state storage variables.
+The web frontend (`frontend/`) is organized into role-specific portals:
 
-### Consent Enrollment
-A step-by-step registration wizard that processes single-use token credentials, displaying tracking parameters to the device owner and verifying user agreement before activating telemetry.
+- **Landing & Auth:** `frontend/landing-page.html`, `frontend/auth/login.html`, `frontend/auth/operator-login.html`, `frontend/auth/owner-login.html`.
+- **Enrollment Portal (`frontend/enrollment/`):** `device-registration.html`, `registration-success.html`, `registration-expired.html`.
+- **Operator Portal (`frontend/operator/`):** `dashboard.html`, `live-monitor.html`, `devices.html`, `geofences.html`, `tracking-requests.html`, `owners.html`, `communications.html`, `ai-assistant.html`, `settings.html`.
+- **Owner Portal (`frontend/owner/`):** `dashboard.html`, `live-tracking.html`, `devices.html`, `consent-management.html`, `chat.html`, `ai-assistant.html`, `settings.html`.
 
-### Operator Portal
-A unified command desktop application housing map layouts, request tracking tables, geofencing perimeters, real-time message rooms, audit logs, and settings parameters.
+### Non-visual project preview
 
-### Device Owner Portal
-A mobile-first portal designed for high visibility under sunlight. It contains telemetry charts, dynamic consent toggles, chat interfaces, and registered device details.
+Example diagnostic flow from `test/api_test.js`:
 
-### Live Tracking
-An interactive mapping interface built with Leaflet.js and CartoDB Dark tile sets, drawing coordinates historical tracks, dynamic search boxes, and high-accuracy telemetry paths.
+```javascript
+// 1. Register & login operator
+POST /auth/register
+POST /auth/login -> returns { access_token, refresh_token }
 
-### Device Management
-An operational grid allowing operators to inspect, filter, and modify hardware descriptors (IMEI, device type, client system OS) and view active connection codes.
-
-### Chat System
-A client-server messaging system operating over WebSocket protocol wrappers (`AegisWS`), handling message rendering, typing events, offline fallbacks, and database persistence.
-
-### AI Assistant
-Natural language processing interface allowing operators to query fleet telemetry states and device owners to clarify privacy questions or tracking rules.
-
-### Geofence Manager
-An interactive administrative module where operators can draw boundaries and manage alerts triggered by coordinates exiting or entering defined regions.
-
-### Audit System
-A backend logging framework that records administrative changes, coordinate entries, security failures, and tracking state updates, storing entries in MongoDB.
-
----
-
-## 10. Frontend Architecture
-
-The client application is built using vanilla HTML5, CSS3, and modern Javascript, operating as a multi-portal static website designed to load fast.
-
-### Folder Structure
-```text
-frontend/
- ├── index.html                   # Master portal directory landing
- ├── vercel.json                  # Production Vercel setup config
- ├── assets/
- │    ├── css/
- │    │    ├── design-system.css  # CSS custom properties and UI variables
- │    │    ├── shared-nav.css     # Collapsible sidebars and mobile bottom tabs
- │    │    ├── auth.css           # Auth forms layout styling
- │    │    ├── landing.css        # Landing animations and feature layout
- │    │    ├── operator-portal.css# Operator maps and dashboards grid layout
- │    │    └── owner-portal.css   # Owner control buttons and mobile UI
- │    └── js/
- │         ├── auth.js            # Login sessions and route guards
- │         ├── api.js             # HTTP request wrappers with JWT injection
- │         ├── ws.js              # WebSocket connection and event routers
- │         ├── operator-portal.js # Operators dashboards logic controllers
- │         └── owner-portal.js    # Owners portals logic and tracking controllers
- ├── auth/
- │    ├── login.html              # Unified login hub
- │    ├── operator-login.html     # Operators auth entry
- │    └── owner-login.html        # Owners auth entry
- ├── operator/
- │    ├── dashboard.html          # Main operator dashboard view
- │    ├── tracking-requests.html  # Invitation tokens manager view
- │    ├── live-monitor.html       # Fleet tracking Leaflet map view
- │    ├── communications.html     # Operators chat client view
- │    ├── owners.html             # User directories list
- │    ├── devices.html            # Fleet hardware registries view
- │    ├── geofences.html          # Map geofencing configuration views
- │    ├── ai-assistant.html       # AI console view
- │    └── settings.html           # Operators configuration settings
- ├── owner/
- │    ├── dashboard.html          # Owners mobile console view
- │    ├── live-tracking.html      # Mobile map track display
- │    ├── devices.html            # Owners hardware list
- │    ├── chat.html               # Field operator chat view
- │    ├── ai-assistant.html       # Owners AI privacy help
- │    ├── consent-management.html # Pause/Resume/Revoke dashboard
- │    └── settings.html           # Owners profile adjustments
- └── enrollment/
-      ├── device-registration.html # Consent capture screen
-      ├── registration-success.html# Registration success splash
-      └── registration-expired.html# Expired/Invalid token error screen
-```
-
-### CSS Architecture
-Styles use custom properties to support light and dark modes:
-* Global typography, borders, and animations are managed in `design-system.css`.
-* Component layouts are scoped to their respective module stylesheets to avoid naming conflicts.
-
-### JavaScript Architecture
-Javascript scripts are divided into shared library utilities and page-specific handlers:
-* `auth.js` intercepts window loads to verify credentials.
-* `api.js` wraps fetch calls to automatically append headers.
-* `ws.js` runs a persistent WebSocket loop with auto-reconnect logic.
-
-### Responsive Design
-Responsive design is implemented using mobile-first media queries:
-```css
-@media (max-width: 768px) {
-    .sidebar-navigation {
-        display: none;
-    }
-    .mobile-tab-navigation {
-        display: flex;
-        position: fixed;
-        bottom: 0;
-    }
-}
+// 2. Register device & stream telemetry
+POST /devices/register (Bearer <token>)
+POST /device-location  (lat, lng, timestamp)
 ```
 
 ---
 
-## 11. Backend Architecture
+## 9. Getting Started
 
-The backend is built with Python Flask and event-driven extensions to support real-time data streaming and secure API routing.
+### Prerequisites
 
-### Folder Structure
-```text
-backend/
- ├── app.py             # Server initialization, routing, and database handlers
- ├── requirements.txt   # Python package dependencies
- └── Procfile           # Production WSGI web runner configurations
-```
+| Requirement | Minimum version | Purpose |
+|---|---|---|
+| Python | `3.11.8` | Backend Flask server & local frontend server |
+| MongoDB | Local or Atlas | `acktelmx` database persistence |
+| Java (JDK) | `11` | Optional JavaFX desktop dashboard |
+| Maven | `3.x` | Optional building/running `java-dashboard/` |
 
-* **Flask API**: Exposes CORS-enabled REST endpoints for UI actions, system configurations, and authentication checks.
-* **Services Layer**: Manages business logic including invitation tokens, distance checks, and cryptographic tasks.
-* **Middleware**: Handles rate limiting, header verification, and CORS controls.
-* **Authentication Layer**: Uses `Flask-JWT-Extended` to manage tokens and secure route decorators.
-* **WebSocket Layer**: Uses `Flask-Sock` to handle WebSocket traffic and message routing.
+### Clone the repository
 
----
-
-## 12. Database Design
-
-Acktelmx utilizes MongoDB to manage flexible, document-based schemas:
-
-### Collections
-
-#### `users`
-Stores user credentials and roles.
-```json
-{
-  "_id": "ObjectId",
-  "username": "operator@acktelmx.com",
-  "password": "$pbkdf2-sha256$29000$...",
-  "role": "OPERATOR",
-  "created_at": "ISODate"
-}
-```
-
-#### `operators`
-Metadata logs for operator configurations.
-```json
-{
-  "_id": "ObjectId",
-  "username": "operator@acktelmx.com",
-  "display_name": "Op Alpha",
-  "status": "Active"
-}
-```
-
-#### `owners`
-Metadata logs for registered device owners.
-```json
-{
-  "_id": "ObjectId",
-  "email": "owner@acktelmx.com",
-  "display_name": "Jane Doe",
-  "linked_devices": ["DRONE_NODE_79"]
-}
-```
-
-#### `devices`
-Details on active tracking hardware and unique API keys.
-```json
-{
-  "_id": "ObjectId",
-  "device_id": "DRONE_NODE_79",
-  "device_name": "Recon Drone Alpha",
-  "device_model": "DJI Mavic Pro 3",
-  "operating_system": "Android Embedded",
-  "api_key": "IefMMJvJBJ5QWv...",
-  "tracking_status": "TRACKING_ACTIVE",
-  "registered_at": "ISODate"
-}
-```
-
-#### `tracking_requests`
-Maintains tracking tokens generated by operators to request owner consent.
-```json
-{
-  "_id": "ObjectId",
-  "token": "a6fd89e1-2538-4e1b-b7fb-...",
-  "owner_name": "Jane Doe",
-  "phone_number": "+919876543210",
-  "organization_name": "Orion Security Corp",
-  "tracking_purpose": "Valuable Cargo Transit",
-  "tracking_duration": "30 days",
-  "consent_expiry": "ISODate",
-  "status": "PENDING",
-  "created_at": "ISODate"
-}
-```
-
-#### `messages`
-Real-time chat log documents.
-```json
-{
-  "_id": "ObjectId",
-  "device_id": "DRONE_NODE_79",
-  "text": "Entering zone 1.",
-  "role": "DEVICE_OWNER",
-  "timestamp": "ISODate"
-}
-```
-
-#### `alerts`
-Threat notifications.
-```json
-{
-  "_id": "ObjectId",
-  "device_id": "DRONE_NODE_79",
-  "alert_type": "GEOFENCE_BREACH",
-  "message": "Device exited perimeter.",
-  "status": "UNACKNOWLEDGED",
-  "timestamp": "ISODate"
-}
-```
-
-#### `audit_logs`
-Chronological logs of consent updates and system changes.
-```json
-{
-  "_id": "ObjectId",
-  "event": "CONSENT_REVOKED",
-  "performed_by": "owner@acktelmx.com",
-  "timestamp": "ISODate"
-}
-```
-
-#### `geofences`
-Stores coordinate zones set by operators to monitor device movements.
-```json
-{
-  "_id": "ObjectId",
-  "device_id": "DRONE_NODE_79",
-  "center_latitude": 12.9710,
-  "center_longitude": 77.5940,
-  "radius": 500.0,
-  "created_at": "ISODate"
-}
-```
-
-#### `notifications`
-In-app dashboard notifications.
-```json
-{
-  "_id": "ObjectId",
-  "recipient": "operator@acktelmx.com",
-  "message": "New registration complete.",
-  "read": false,
-  "timestamp": "ISODate"
-}
-```
-
----
-
-## 13. Entity Relationship Design
-
-### Entity Relationship Diagram
-```mermaid
-erDiagram
-    users ||--o| operators : "has metadata"
-    users ||--o| owners : "has metadata"
-    owners ||--o{ devices : "registers"
-    devices ||--o{ locations : "records telemetry"
-    devices ||--o| geofences : "monitored by"
-    devices ||--o{ alerts : "triggers"
-    devices ||--o{ messages : "associates chat"
-    tracking_requests ||--o| devices : "creates"
-```
-
-### Relationships Explanation
-* **`users` -> `operators` & `owners`**: Authenticated credentials map 1-to-1 to metadata records in their respective profiles.
-* **`owners` -> `devices`**: A single device owner profile can manage multiple registered tracking devices.
-* **`devices` -> `locations`, `alerts`, & `messages`**: Devices generate a continuous stream of telemetry records, alert logs, and chat messages.
-
----
-
-## 14. Device Enrollment Workflow
-
-The device enrollment workflow ensures that telemetry tracking begins only after receiving user approval.
-
-### Workflow Steps
-1. **Operator Request Creation**: The operator logs in and fills out a tracking invitation form, defining the target owner name, purpose, duration, and tracking context.
-2. **Token Generation**: The server generates a unique tracking token and associated invitation URL.
-3. **Invitation Delivery**: The URL is sent to the target owner via email, SMS, or QR code.
-4. **Consent Page**: The owner opens the link to view the tracking parameters.
-5. **Approval & Account Creation**: The owner agrees to the terms and sets up their owner portal account.
-6. **Device Setup**: The owner names the device and submits hardware identifiers to activate the tracking credentials.
-
-### Enrollment Flowchart
-```mermaid
-graph TD
-    Op[Operator portal] -->|Create request| Server[Backend API]
-    Server -->|Generate token| Token[Link with Token]
-    Token -->|Share link| Owner[Owner Mobile Device]
-    Owner -->|Open link & approve| Register[Account & Device Registration]
-    Register -->|Ingestion start| Stream[Live Coordinate Stream]
-```
-
----
-
-## 15. Consent Workflow
-
-Consent states can be updated dynamically by the device owner at any time:
-
-### Consent States
-* **PENDING**: The invitation token is generated but not yet approved.
-* **GRANTED**: The owner completes registration, activating location streaming.
-* **PAUSED**: The owner temporarily pauses tracking from their portal.
-* **REVOKED**: The owner permanently revokes consent, deleting active API keys.
-* **EXPIRED**: The invitation token is not claimed within the configuration window.
-
-### Consent State Machine Diagram
-```mermaid
-stateDiagram-v2
-    [*] --> PENDING : Create Link
-    PENDING --> GRANTED : Owner Registers
-    GRANTED --> PAUSED : Owner Pauses
-    PAUSED --> GRANTED : Owner Resumes
-    GRANTED --> REVOKED : Owner Revokes
-    PAUSED --> REVOKED : Owner Revokes
-    PENDING --> EXPIRED : Timeout (7 mins)
-    REVOKED --> [*]
-    EXPIRED --> [*]
-```
-
----
-
-## 16. Owner Registration Flow
-
-The registration flow walks new owners through account activation:
-
-### 1. Link Delivery
-Owners receive a URL with the tracking token appended:
-`https://acktelmx.vercel.app/enrollment/device-registration.html?token=9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d`
-
-### 2. Context Verification
-The registration page loads the request details, displaying who is tracking, why, and for how long.
-```text
-Invitation Details:
----------------------------------------
-Organization: Orion Fleet Logistics
-Purpose: Cargo Route Optimization
-Duration: 14 Days
-```
-
-### 3. Account Configuration
-The owner fills out their profile details and sets a password:
-```text
-Email: user@example.com
-Password: [••••••••••••]
-Display Name: Cargo Driver 1
-```
-
-### 4. Device Activation
-The owner names their device to finalize registration. The backend then updates the token status to `GRANTED` and returns a tracking API key to the client.
-
----
-
-## 17. Multi-Device Registration
-
-Owners can register and manage multiple devices under a single account:
-
-```text
-+-------------------------------------------------------+
-|                 Device Owner Account                  |
-+-------------------------------------------------------+
-                           |
-      +--------------------+--------------------+
-      |                    |                    |
-+-----------+        +-----------+        +-----------+
-| Phone 1   |        | Tablet 2  |        | Tracker 3 |
-+-----------+        +-----------+        +-----------+
-```
-
-* **Device Mapping**: New devices are registered using unique IMEI numbers or hardware UUIDs.
-* **Independent Controls**: Each device has its own tracking token, allowing owners to manage consent states independently.
-
----
-
-## 18. Authentication System
-
-Authentication is handled via JSON Web Tokens (JWT):
-
-* **Access Tokens**: Short-lived tokens (20-minute validity) included in the authorization headers of API requests.
-* **Refresh Tokens**: Long-lived tokens (7-day validity) used to automatically request new access tokens when they expire.
-* **Logout**: Clears token storage on the client side and invalidates the active session on the backend.
-
----
-
-## 19. Authorization System
-
-The authorization system checks roles before granting access to resources:
-
-```text
-[HTTP Request] ---> [JWT Validation] ---> [Role verification decorator] ---> [Route execution]
-                                                   |
-                                                   +---> Mismatch ---> [403 Forbidden]
-```
-
-* **Operator Routes**: Routes under `/operator/*` are restricted to users with the `OPERATOR` role.
-* **Owner Routes**: Routes under `/owner/*` are restricted to users with the `DEVICE_OWNER` role.
-
----
-
-## 20. Live Tracking Engine
-
-The tracking engine monitors device coordinates using browser and device APIs:
-
-* **Geolocation API**: The client registers a watch script to receive coordinate updates:
-  ```javascript
-  navigator.geolocation.watchPosition(onSuccess, onError, {
-      enableHighAccuracy: true,
-      maximumAge: 0,
-      timeout: 10000
-  });
-  ```
-* **Coordinate Ingestion**: Coordinates are packaged and sent to the server:
-  ```json
-  {
-    "device_id": "DRONE_NODE_79",
-    "latitude": 12.971598,
-    "longitude": 77.594562,
-    "accuracy": 12.5,
-    "api_key": "IefMMJvJBJ5..."
-  }
-  ```
-* **Filtering**: Coordinates with accuracy values above 50 meters are flagged for verification before being displayed.
-
----
-
-## 21. Location Acquisition Process
-
-The client application resolves coordinates using available device sensors:
-
-1. **Hardware GPS**: Retrieves high-accuracy coordinates when GPS signals are available.
-2. **Wi-Fi Positioning (WPS)**: Uses nearby Wi-Fi network IDs and cell tower triangulation as a fallback.
-3. **IP Geolocation**: Fallback for devices without GPS or Wi-Fi sensors.
-4. **Error Handling**: Handles errors if permissions are denied or connections time out:
-   ```javascript
-   function onError(error) {
-       switch(error.code) {
-           case error.PERMISSION_DENIED:
-               console.warn("Location access denied by user.");
-               break;
-           case error.TIMEOUT:
-               console.warn("Location acquisition timed out.");
-               break;
-       }
-   }
-   ```
-
----
-
-## 22. Real-Time Communication System
-
-The system uses WebSockets to handle real-time messaging and events:
-
-```text
-[Owner Client] <===> (WebSocket Server Connection Pool) <===> [Operator Client]
-```
-
-* **WebSocket Handshake**: Clients upgrade their HTTP connections to WebSocket connections upon dashboard load.
-* **Connection Lifecycle**: The backend tracks active connections, allowing it to route messages to specific active sessions.
-
----
-
-## 23. Operator Communication Center
-
-Operators can manage communication with active devices from a unified panel:
-
-* **Directory**: Shows active tracking targets and their connection status.
-* **Conversations**: Consolidates alerts, coordinate updates, and messages into device-specific chat threads.
-
----
-
-## 24. Device Owner Messaging
-
-The owner's messaging interface is optimized for mobile screens:
-
-* **In-App Alerts**: Displays badges when new messages are received from active operators.
-* **Chat History**: Messages are stored in MongoDB, allowing owners to view past conversations.
-
----
-
-## 25. AI Assistant
-
-The platform integrates natural language processing models to assist both roles:
-
-### Owner AI
-Helps owners answer privacy and tracking questions:
-```text
-User: How is my location data secured?
-AI: Location data is encrypted in transit using SSL/TLS and encrypted at rest in MongoDB using Fernet cryptography.
-```
-
-### Operator AI
-Provides summaries of tracking metrics:
-```text
-Operator: Summarize the alert status for Recon Drone.
-AI: Recon Drone Alpha has triggered 2 geofence breaches in the last 2 hours.
-```
-
----
-
-## 26. Geofencing System
-
-Operators can set circular geofences to monitor device locations:
-
-```text
-                   +-------------------+
-                   | Geofence Radius   |
-                   |      [500m]       |
-                   |         o         |
-                   +---------|---------+
-                             |
-                             v
-           - - - - - - - - - - - - - - - - -
-         /                 |                 \
-        /                  |                  \
-       |       Device      |                   |
-       |       [Safe]      o---------> [Device Breach Alert]
-       |                                       |
-        \                                     /
-         \                                   /
-           - - - - - - - - - - - - - - - - -
-```
-
-* **Distance Verification**: The server calculates the distance between incoming coordinates and the geofence center using the Haversine formula.
-* **Alert Trigger**: If the calculated distance exceeds the geofence radius, the server logs a breach event and sends notifications to active operators.
-
----
-
-## 27. Alerting System
-
-Alerts are categorized by priority and logged in MongoDB:
-
-| Alert Type | Severity | Trigger Event | Action |
-| :--- | :--- | :--- | :--- |
-| **GEOFENCE_BREACH** | CRITICAL | Coordinates exit geofence boundary | Broadcasts alert to operator dashboard |
-| **TRACKING_OFFLINE** | WARNING | No updates received for 5 minutes | Flags device status as offline |
-| **CONSENT_REVOKED** | CRITICAL | Owner clicks "Revoke Consent" | Terminates tracking sessions and alerts operator |
-
----
-
-## 28. Notification System
-
-Notifications are delivered across multiple channels:
-
-* **In-App Badges**: Displays banners and alerts within active dashboards.
-* **System Notifications**: Uses the browser's desktop notifications API for real-time alerts.
-* **Email Alerts**: Sends email notifications to registered operators for critical events.
-
----
-
-## 29. Security Features
-
-* **Authentication**: Enforces password hashing using PBKDF2 with SHA-256.
-* **Data Encryption**: Encrypts sensitive data at rest using Fernet cryptography.
-* **Route Protection**: Requires JWT validation and role verification for protected routes.
-* **Rate Limiting**: Limits requests on auth and registration endpoints.
-* **CORS Settings**: Restricts resource sharing to authorized production domains.
-
----
-
-## 30. Privacy & Consent
-
-Acktelmx is built around user privacy:
-
-* **Explicit Consent**: Requires explicit user approval before tracking can begin.
-* **Tracking Indicators**: Displays visual indicators to owners when location services are active.
-* **Consent Revocation**: Allows owners to revoke consent at any time, instantly deleting tracking credentials from the server.
-
----
-
-## 31. API Documentation
-
-### Authentication
-
-#### `POST /auth/login`
-Authenticates operators and issues session tokens.
-* **Headers**: `Content-Type: application/json`
-* **Request**:
-  ```json
-  {
-    "username": "operator@acktelmx.com",
-    "password": "securepassword"
-  }
-  ```
-* **Response (200 OK)**:
-  ```json
-  {
-    "access_token": "eyJhbGciOi...",
-    "refresh_token": "eyJhbGciOi...",
-    "role": "OPERATOR"
-  }
-  ```
-
----
-
-### Devices
-
-#### `GET /devices`
-Retrieves a list of devices. Requires an operator token.
-* **Headers**: `Authorization: Bearer <JWT_TOKEN>`
-* **Response (200 OK)**:
-  ```json
-  {
-    "devices": [
-      {
-        "device_id": "DRONE_NODE_79",
-        "device_name": "Recon Drone Alpha",
-        "tracking_status": "TRACKING_ACTIVE"
-      }
-    ]
-  }
-  ```
-
----
-
-### Tracking Requests
-
-#### `POST /tracking-requests`
-Generates a tracking invitation link.
-* **Headers**: `Authorization: Bearer <JWT_TOKEN>`
-* **Request**:
-  ```json
-  {
-    "owner_name": "Jane Doe",
-    "phone_number": "+919876543210",
-    "tracking_purpose": "Fleet Security",
-    "tracking_duration": "30 days"
-  }
-  ```
-* **Response (201 Created)**:
-  ```json
-  {
-    "token": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
-    "registrationUrl": "https://acktelmx.vercel.app/enrollment/device-registration.html?token=9b1deb4d-..."
-  }
-  ```
-
----
-
-### Messaging
-
-#### `POST /messages/send`
-Sends a chat message to a device thread.
-* **Headers**: `Authorization: Bearer <JWT_TOKEN>`
-* **Request**:
-  ```json
-  {
-    "device_id": "DRONE_NODE_79",
-    "text": "Approaching delivery point.",
-    "role": "DEVICE_OWNER"
-  }
-  ```
-* **Response (200 OK)**:
-  ```json
-  {
-    "status": "Message sent",
-    "message_id": "62b7cfd5..."
-  }
-  ```
-
----
-
-### AI Queries
-
-#### `POST /ai/query`
-Sends a query to the AI assistant.
-* **Headers**: `Authorization: Bearer <JWT_TOKEN>`
-* **Request**:
-  ```json
-  {
-    "query": "Is device DRONE_NODE_79 inside its geofence?"
-  }
-  ```
-* **Response (200 OK)**:
-  ```json
-  {
-    "response": "Yes, Recon Drone Alpha is currently within its 500m radius geofence."
-  }
-  ```
-
----
-
-### Geofencing
-
-#### `POST /geofences/<device_id>`
-Configures a geofence boundary for a device.
-* **Headers**: `Authorization: Bearer <JWT_TOKEN>`
-* **Request**:
-  ```json
-  {
-    "latitude": 12.9710,
-    "longitude": 77.5940,
-    "radius": 500.0
-  }
-  ```
-* **Response (200 OK)**:
-  ```json
-  {
-    "status": "Geofence configured successfully"
-  }
-  ```
-
----
-
-### Notifications
-
-#### `GET /alerts`
-Retrieves a list of alerts. Requires an operator token.
-* **Headers**: `Authorization: Bearer <JWT_TOKEN>`
-* **Response (200 OK)**:
-  ```json
-  {
-    "alerts": [
-      {
-        "alert_id": "62b7e123...",
-        "device_id": "DRONE_NODE_79",
-        "alert_type": "GEOFENCE_BREACH",
-        "timestamp": "2026-06-04T15:30:00Z"
-      }
-    ]
-  }
-  ```
-
----
-
-## 32. Frontend Folder Structure
-
-```text
-frontend/
- ├── index.html                   # Entry point for portal selection
- ├── vercel.json                  # Frontend routing and header configs
- ├── serve.py                     # Local development static file server
- ├── assets/
- │    ├── css/
- │    │    ├── design-system.css  # Core layout variables and animation keyframes
- │    │    ├── shared-nav.css     # Shared portal sidebar and top navigation styles
- │    │    ├── auth.css           # Forms and layout for login panels
- │    │    ├── landing.css        # Interactive landing page and feature blocks styles
- │    │    ├── operator-portal.css# Map dashboards and grid styles
- │    │    └── owner-portal.css   # Mobile-first controls and user dashboards styles
- │    └── js/
- │         ├── auth.js            # Handles authentication and tokens
- │         ├── api.js             # API request utility
- │         ├── ws.js              # WebSocket connection manager
- │         ├── operator-portal.js # Operator interface logic
- │         └── owner-portal.js    # Owner interface logic
- ├── auth/
- │    ├── login.html              # Unified login router
- │    ├── operator-login.html     # Operator login page
- │    └── owner-login.html        # Owner login page
- ├── operator/
- │    ├── dashboard.html          # Operator console homepage
- │    ├── tracking-requests.html  # Invitation and token manager
- │    ├── live-monitor.html       # Dynamic Leaflet map tracking grid
- │    ├── communications.html     # Real-time WebSocket chat room
- │    ├── owners.html             # User list and verification status
- │    ├── devices.html            # Device list and access key records
- │    ├── geofences.html          # Geofence setup tool
- │    ├── ai-assistant.html       # AI console
- │    └── settings.html           # System parameters and limits
- ├── owner/
- │    ├── dashboard.html          # Owner dashboard interface
- │    ├── live-tracking.html      # Owner location track map
- │    ├── devices.html            # Registered device list
- │    ├── chat.html               # Owner chat console
- │    ├── ai-assistant.html       # AI privacy query panel
- │    ├── consent-management.html # Active consent settings page
- │    └── settings.html           # Owner profile controls
- └── enrollment/
-      ├── device-registration.html # Invitation token registration portal
-      ├── registration-success.html# Registration success page
-      └── registration-expired.html# Expired token error page
-```
-
----
-
-## 33. Backend Folder Structure
-
-```text
-backend/
- ├── app.py                      # Server setup, API routing, and WebSocket connections
- ├── requirements.txt            # Project dependencies
- └── Procfile                    # Web service start command for Render
-```
-
----
-
-## 34. Installation Guide
-
-### Windows
-1. Install Python 3.10+ and Git.
-2. Clone the repository and navigate to the backend folder:
-   ```bash
-   git clone https://github.com/your-repo/Acktelmx.git
-   cd Acktelmx/backend
-   ```
-3. Install the dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-4. Create a `.env` file in the backend directory based on the `.env.example` file.
-5. Start the backend:
-   ```bash
-   python app.py
-   ```
-
-### Linux
-1. Install Git, Python 3.10+, and pip:
-   ```bash
-   sudo apt update
-   sudo apt install git python3 python3-pip python3-venv -y
-   ```
-2. Clone the repository and navigate to the backend folder:
-   ```bash
-   git clone https://github.com/your-repo/Acktelmx.git
-   cd Acktelmx/backend
-   ```
-3. Create and activate a virtual environment:
-   ```bash
-   python3 -m venv venv
-   source venv/bin/activate
-   ```
-4. Install the dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-5. Configure the environment variables in a `.env` file.
-6. Start the server:
-   ```bash
-   python app.py
-   ```
-
-### macOS
-1. Install Homebrew if it is not already installed:
-   ```bash
-   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-   ```
-2. Install Python:
-   ```bash
-   brew install python
-   ```
-3. Clone the repository and navigate to the backend folder:
-   ```bash
-   git clone https://github.com/your-repo/Acktelmx.git
-   cd Acktelmx/backend
-   ```
-4. Install the dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-5. Configure the environment variables.
-6. Start the server:
-   ```bash
-   python app.py
-   ```
-
----
-
-## 35. Environment Variables
-
-Create a `.env` file in the `backend/` directory to configure the application.
-
-| Variable Name | Description |
-| :--- | :--- |
-| `MONGODB_URI` | MongoDB connection string (local or MongoDB Atlas) |
-| `JWT_SECRET_KEY` | Unique 32-byte hex string for signing session tokens |
-| `OPERATOR_USERNAME` | Default operator username (e.g., `oriongd@acktelmx.com`) |
-| `OPERATOR_PASSWORD` | Default operator password |
-| `FRONTEND_URL` | Production frontend URL (e.g., `https://Acktelmx.vercel.app`) |
-| `BACKEND_URL` | Production backend URL (e.g., `https://Acktelmx.onrender.com`) |
-| `DEV_FRONTEND_URL` | Development frontend URL (e.g., `http://localhost:8000`) |
-| `DEV_BACKEND_URL` | Development backend URL (e.g., `http://localhost:5000`) |
-| `GROQ_API_KEY` | Groq AI API key for the assistant feature (optional) |
-
----
-
-## 36. Running the Application
-
-### 1. Database Configuration
-Ensure MongoDB is running locally, or configure a connection string in the `.env` file for a MongoDB Atlas cluster. The example `.env` uses MongoDB Atlas with credentials already configured.
-
-### 2. Configure Environment Variables
-Ensure your `.env` file in the `backend/` directory contains:
-```dotenv
-MONGODB_URI=mongodb://...
-JWT_SECRET_KEY=...
-OPERATOR_USERNAME=oriongd@acktelmx.com
-OPERATOR_PASSWORD=OrionGD
-DEV_FRONTEND_URL=http://localhost:8000
-DEV_BACKEND_URL=http://localhost:5000
-FRONTEND_URL=https://Acktelmx.vercel.app
-BACKEND_URL=https://Acktelmx.onrender.com
-GROQ_API_KEY=...
-```
-
-### 3. Start the Backend API
-Navigate to the backend directory and run the Flask server:
 ```bash
+git clone https://github.com/TheOrionGD/Acktelmx.git
+cd Acktelmx
+```
+
+### Install dependencies
+
+```bash
+pip install -r backend/requirements.txt
+```
+
+### Environment configuration
+
+Create `backend/.env` from `.env.example` (or `backend/.env.example`):
+
+```bash
+cp .env.example backend/.env
+```
+
+Configure the required variables:
+
+```env
+MONGODB_URI=mongodb+srv://USERNAME:PASSWORD@CLUSTER_URL/acktelmx?retryWrites=true&w=majority
+JWT_SECRET_KEY=replace-with-a-strong-random-secret
+OPERATOR_USERNAME=operator@example.com
+OPERATOR_PASSWORD=replace-with-strong-password
+PORT=8000
+SYSTEM_IPV4=localhost
+```
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `MONGODB_URI` | Yes | MongoDB Atlas or local connection string |
+| `JWT_SECRET_KEY` | Yes | Secret key for signing JWT tokens |
+| `OPERATOR_USERNAME` | Yes | Default operator username created on first startup |
+| `OPERATOR_PASSWORD` | Yes | Default operator password created on first startup |
+| `GROQ_API_KEY` | No | Enables `POST /proxy/groq` AI assistant |
+| `SMTP_SERVER` / `SMTP_USERNAME` / `SMTP_PASSWORD` | No | Enables email tracking invitations |
+| `TWILIO_ACCOUNT_SID` / `SMS_GATEWAY_URL` | No | Enables SMS tracking invitations |
+
+Never commit real credentials or secrets.
+
+### Start the development environment
+
+**Option A — Windows Batch Launcher (`run-system.bat`):**
+
+```bat
+run-system.bat start
+```
+
+This starts the Flask backend (`backend/app.py`), the static frontend server (`frontend/serve.py`), opens `landing-page.html` in the browser, and launches the JavaFX dashboard.
+
+**Option B — Manual Startup:**
+
+```bash
+# Terminal 1: Backend
 cd backend
 python app.py
-```
-The backend will automatically:
-- Load environment variables from `.env`
-- Build allowed CORS origins from `FRONTEND_URL`, `DEV_FRONTEND_URL`, and localhost entries
-- Run at `http://localhost:5000` in development mode
 
-### 4. Start the Frontend
-Navigate to the frontend directory and start the static file server:
-```bash
+# Terminal 2: Frontend
 cd frontend
 python serve.py 8000
 ```
-The frontend will automatically:
-- Load the backend URL from configuration (defaults to `http://localhost:5000` when served from localhost)
-- Initialize the theme system from `localStorage` (defaults to dark mode)
-- Expose the theme API via `window.AegisTheme`
 
-Open `http://localhost:8000` in your web browser.
+### Run tests
 
-### 5. Using the Theme System
-Toggle theme at runtime using the `window.AegisTheme` API:
-```javascript
-window.AegisTheme.setTheme('light');   // Switch to light mode
-window.AegisTheme.toggleTheme();        // Toggle between light and dark
-window.AegisTheme.getTheme();           // Get current theme
+Run the diagnostic script `test/api_test.js` in the browser console while on the dashboard, or inspect MongoDB collections using `test/view_db.py`.
+
+---
+
+## 10. How to Use
+
+### Initial access
+
+1. Open `http://localhost:8000/landing-page.html` in your browser.
+2. Choose **Operator Login** (`frontend/auth/operator-login.html`) or **Owner Login** (`frontend/auth/owner-login.html`).
+
+### Main application workflow
+
+1. **Operator** logs in and opens `tracking-requests.html` to create a tokenized tracking request.
+2. **Operator** shares the generated link, QR code, email, or SMS with the device owner.
+3. **Device Owner** opens the enrollment link (`device-registration.html`), reviews the request, and submits device registration.
+4. **Device** streams GPS coordinates to `/device-location`; **Operator** views live updates on `live-monitor.html` or the JavaFX dashboard.
+5. **Device Owner** can inspect their device or revoke consent at any time via `consent-management.html`.
+
+### Role-based operations
+
+| Role | Available actions | Restrictions |
+|---|---|---|
+| `OPERATOR` | Create tracking requests, view live map, configure geofences, read alerts, access `/vault/<module>` | Cannot forge device-owner consent actions |
+| `DEVICE_OWNER` | Enroll own device, view own device status, grant/revoke consent | Cannot access operator vault, other owners' devices, or geofence admin |
+
+---
+
+## 11. Project Highlights
+
+### Engineering highlights
+
+- **Consent-First Architecture:** Tracking is gated behind tokenized requests and logged in `consent_audit_logs`.
+- **Multi-Client Real-Time Sync:** Both the static Web PWA and the JavaFX 17 desktop client consume the same Flask REST + `/ws` WebSocket backend.
+- **Zero-Build Static Frontend:** `frontend/` runs with pure HTML5/CSS3/Vanilla JS and Python's `ThreadingHTTPServer` locally, or Vercel in production.
+
+### Important implementation decisions
+
+| Decision | Reason | Technical impact |
+|---|---|---|
+| Single-file Flask backend (`backend/app.py`) | Rapid prototyping of all endpoints and WebSocket handlers | 2,568-line file; candidate for Blueprint modularization |
+| MongoDB with local fallback | Resilient startup in both cloud (Atlas) and offline dev | Automatic fallback to `localhost:27017` if Atlas is unreachable |
+| Fernet + PBKDF2HMAC for `/vault/<module>` | Encrypt sensitive operator data at rest | Requires `JWT_SECRET_KEY` consistency across restarts |
+
+---
+
+## 12. Technical Overview
+
+### Project structure
+
+```text
+Acktelmx/
+├── backend/
+│   ├── app.py                  # Flask REST API, WebSocket (/ws), Geofence & Vault
+│   ├── requirements.txt        # Python dependencies
+│   ├── Procfile                # Gunicorn + Gevent production entrypoint
+│   └── runtime.txt             # Python 3.11.8
+├── frontend/
+│   ├── auth/                   # Login pages (operator, owner)
+│   ├── enrollment/             # Tokenized device registration & status pages
+│   ├── operator/               # Operator portal pages
+│   ├── owner/                  # Device owner portal pages
+│   ├── css/ & js/              # Stylesheets, config, auth interceptor, live monitor
+│   ├── serve.py                # Local ThreadingHTTPServer
+│   ├── manifest.json & sw.js   # PWA configuration
+│   └── vercel.json             # Vercel hosting & security headers
+├── java-dashboard/
+│   ├── pom.xml                 # Maven build (Java 11, JavaFX 17.0.2, Jackson)
+│   ├── style.css               # Desktop UI styling
+│   └── src/main/...            # AcktelmxDashboard.java
+├── test/
+│   ├── api_test.js             # Browser console API diagnostic script
+│   ├── view_db.py              # MongoDB inspection helper
+│   └── clear_db.py             # MongoDB cleanup helper
+├── .env.example                # Environment variable template
+├── run-system.bat              # Windows multi-service launcher
+└── README.md
 ```
 
----
+### Module responsibilities
 
-## 37. Core Use Cases
-
-Acktelmx is designed for organizations that require transparent, consent-based tracking with robust security and compliance. Key use cases include:
-
-### 1. **Fleet Logistics & Transportation**
-Organizations managing delivery fleets, courier services, and field operations can track vehicle and personnel locations in real-time while ensuring drivers maintain full consent control. Operators create time-limited tracking invitations, and drivers accept terms before coordinates are transmitted. Drivers can pause tracking during personal time or revoke consent immediately.
-
-### 2. **High-Value Asset Protection**
-For valuable cargo transit, equipment movement, or secure courier services, Acktelmx provides continuous location monitoring with geofence boundaries. Alerts trigger instantly when assets leave designated zones, and comprehensive audit logs document every tracking session for regulatory compliance.
-
-### 3. **Field Team Coordination**
-Organizations with distributed field agents (service technicians, inspectors, security personnel) benefit from unified command dashboards showing real-time team locations, integrated messaging for coordination, and dynamic consent management. Each team member controls their own tracking status independently.
-
-### 4. **Enterprise Asset Management**
-Multi-device tracking for employees managing multiple devices (smartphones, tablets, company vehicles) under a single account. Each device's tracking consent is independently manageable, supporting BYOD (Bring Your Own Device) policies while maintaining security.
-
-### 5. **Regulatory Compliance & Audit Trails**
-Organizations in regulated industries (transportation, logistics, healthcare) can demonstrate GDPR, CCPA, and regional privacy compliance through:
-- Explicit consent verification with time-stamped acceptance records
-- Cryptographically protected audit logs of all tracking lifecycle events
-- Device owner control over pause/resume/revoke states with instant verification
-- Transparent policy display at registration time
-
-### 6. **Geofence-Based Operations**
-Construction sites, delivery zones, secure facilities, and outdoor operations leverage interactive map-based geofence configuration with instant breach alerts. Operators define circular boundaries directly on the map interface, and the system continuously validates device coordinates against configured zones.
-
-### 7. **AI-Assisted Fleet Intelligence**
-Operators query fleet status using natural language (e.g., "Show me all offline devices" or "Summarize geofence breaches in the last hour"), while device owners ask privacy questions ("How is my data encrypted?") and receive real-time answers from the knowledge base.
-
-### **Industry Verticals**
-- **Logistics & Last-Mile Delivery**: Track couriers and packages with driver consent
-- **Construction & Field Services**: Monitor equipment and personnel on job sites
-- **Transportation & Fleet Ops**: Manage vehicle fleets with transparent tracking
-- **Enterprise Security**: Coordinate security team movements with full audit trails
-- **Healthcare & Mobile Care**: Track field nurses and ambulances with privacy preservation
-- **Insurance & Risk Management**: Verify fleet compliance and audit tracking records
+| Module | Responsibility | Main implementation |
+|---|---|---|
+| Backend API & WebSocket | Routing, JWT auth, MongoDB, Haversine geofencing, Fernet vault, `/ws` | `backend/app.py` |
+| Web PWA Frontend | Operator, Owner, and Enrollment UIs | `frontend/` |
+| Desktop Client | Native JavaFX monitoring dashboard | `java-dashboard/src/main/` |
+| Diagnostics & DB Helpers | Manual API diagnostics and DB inspection | `test/` |
 
 ---
 
-## 38. Engineering Journey: The Story Behind Acktelmx
+## 13. Security and Reliability
 
-Behind the Acktelmx platform is a collaborative journey of two developers—**Godfrey** (System Developer & Frontend Architect) and **Aravindan** (Cybersecurity Lead & Cryptographer)—who set out to answer a critical question: *How do we build a tracking system that businesses can deploy confidently, but device owners can trust completely?*
+### Authentication & Authorization
 
-### The Challenge We Faced
-During the design phase, **Aravindan** conducted security audits of typical enterprise tracking solutions. He found that most ran as silent background daemons using static hardware identifiers (like IMEI numbers) or hardcoded credentials. Aravindan pointed out three fatal flaws in this model:
-1. **Device Spoofing**: Attackers could easily reverse-engineer the endpoints and spoof coordinates, compromising the integrity of fleet logs.
-2. **Compliance Risks**: Silently capturing coordinates could create significant GDPR and CCPA compliance concerns, exposing companies to massive legal risks.
-3. **No Dynamic Revocation**: Users had no active interface to temporarily suspend or permanently revoke access.
+- `Flask-JWT-Extended` issues 20-minute access tokens and 7-day refresh tokens with `role`, `operatorId`, `ownerId`, and `deviceId` claims.
+- Passwords are hashed with `passlib.hash.pbkdf2_sha256`.
+- `operator_required()` and `owner_required()` decorators enforce role separation.
 
-Meanwhile, **Godfrey** was mapping out the user experience. He knew that for fleet tracking to be effective, enrollment had to be frictionless on mobile browsers without requiring heavy app installs, while maintaining a clear and visible "Consent Loop" that respects user sovereignty.
+### Data Protection & Headers
 
-### How We Collaborated on Token-Based Enrollment
-To resolve these conflicting demands of security, compliance, and user experience, Godfrey and Aravindan co-engineered a **Zero-Trust Token-Based Handshake**:
-* **The Cryptographic Engine (Aravindan's Work)**: Aravindan designed the backend API so it generates a cryptographically secure, single-use, time-limited UUIDv4 invitation token stored server-side with an associated expiration. This token acts as a secure pointer to the tracking parameters (such as tracking purpose, duration, and target organization).
-* **The Enrollment Portal (Godfrey's Work)**: Godfrey built the frontend enrollment wizard (`device-registration.html`) that parses this token in the URL. Before any telemetry begins, the user is presented with a clear layout of their rights and the purpose of tracking.
-* **Dynamic Access Keys**: Upon approval, the backend generates a random tracking API key for the device session. If the user clicks "Pause" or "Revoke" in the Device Owner Portal, Godfrey's client dispatches a signed event, and Aravindan's backend immediately destroys the key in MongoDB Atlas, dropping all future coordinates.
+- `/vault/<module>` encrypts payloads using `Fernet` with `PBKDF2HMAC` (SHA-256, 100,000 iterations).
+- `frontend/vercel.json` sets `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `X-XSS-Protection: 1; mode=block`, and `Strict-Transport-Security`.
 
-### Uploading & Enforcing Ethical Policies
-Rather than hosting policies in unread, static legal PDFs, our team integrated them directly into the application's runtime using three cooperative mechanisms:
-1. **Dynamic Policy Display**: Godfrey's frontend retrieves policy values bound to the token and presents them to the user during registration, ensuring explicit, informed consent.
-2. **Owner AI Assistant**: We integrated a context-aware AI assistant. Godfrey built the query UI, while Aravindan structured the AI prompt guidelines to retrieve answers directly from our secure privacy knowledge base, allowing owners to ask questions like *"How is my location data protected?"* and get real-time answers.
-3. **Cryptographically Protected Audit Logs**: Aravindan implemented symmetric Fernet encryption for system logs. Whenever an owner grants, pauses, or revokes consent, a secure entry is written to MongoDB Atlas. This provides businesses with a tamper-evident, cryptographically verifiable audit trail of their compliance.
+### Known limitations
 
-The result was Acktelmx—a consent-first telemetry platform that enables organizations to monitor authorized devices while preserving transparency, accountability, and user control.
+- `Flask-Limiter` uses `memory://` storage, which does not share rate-limit state across multiple workers.
+- `get_vault_cipher()` uses a static salt (`b'acktelmx_security_salt'`).
+- `JWT_SECRET_KEY` defaults to `'change-this-secret'` if not set in the environment.
 
 ---
 
-## 39. Performance & Scalability Metrics
+## 14. Testing and Deployment
 
-The system has been benchmarked under simulated workloads:
+### Testing strategy
 
-| Metric | Target | Result | Status |
-| :--- | :--- | :--- | :--- |
-| **REST API Response Time** | < 150ms | 82ms | Passed |
-| **WS message delivery time** | < 50ms | 18ms | Passed |
-| **Coordinates Database Write** | < 10ms | 4.2ms | Passed |
-| **CPU Overhead (under load)** | < 10% | 2.4% | Passed |
-| **Concurrent WebSocket Connections**| > 1,000 | 5,000+ | Passed |
+Currently, verification relies on manual diagnostic scripts in `test/` (`api_test.js` for end-to-end API checks in the browser console, `view_db.py` for inspecting MongoDB collections). Automated `pytest` suites are not yet implemented.
 
----
+### Deployment architecture
 
-## 40. Scalability Considerations
-
-* **Database Sharding**: Share location coordinate records by `device_id`.
-* **Load Balancing**: Deploy multiple backend instances behind Nginx.
-* **Caching**: Cache active device registry queries in Redis to improve response times.
+- **Backend:** Configured for Render/Heroku via `backend/Procfile`:
+  ```text
+  web: gunicorn --worker-class gevent --workers 1 --bind 0.0.0.0:$PORT app:app
+  ```
+- **Frontend:** Configured for Vercel static hosting via `frontend/vercel.json`.
 
 ---
 
-## 41. Testing & Validation Strategy
+## 15. Future Improvements
 
-### Unit Testing
-Unit tests verify the core backend functions, including JWT decoding, authentication, and database helper tools.
-```bash
-pytest backend/tests/
-```
+### Planned technical improvements
 
-### Integration Testing
-Use the Node.js integration script to test HTTP and WebSocket routes:
-```bash
-node test/api_test.js
-```
-
-### Manual Verification
-Tested and verified coordinate updates, chat messages, and consent Pauses/Revocations on mobile device browsers.
+1. **Modularize `backend/app.py`:** Split the 2,568-line file into domain-specific Flask Blueprints (`auth`, `tracking`, `telemetry`, `geofence`, `vault`).
+2. **Distributed Rate Limiting:** Replace `memory://` in `Flask-Limiter` with Redis for multi-worker deployments.
+3. **Automated Test Suite & CI/CD:** Add `pytest` unit/integration tests and GitHub Actions workflows.
+4. **Vault Key Management:** Replace the static salt in `get_vault_cipher()` with per-record or environment-managed salts.
 
 ---
 
-## 42. Known Limitations
+## 16. Skills Demonstrated
 
-* **Background GPS Limitations**: Mobile operating systems (iOS and Android) may suspend browser-based geolocation when the screen is locked or the browser is backgrounded.
-* **WebSocket Fallback**: If a WebSocket handshake fails due to network restrictions, the application falls back to HTTP polling.
-* **Cookie Expiration**: Access tokens are short-lived. If a token refresh fails during network dropouts, the user is redirected to the login page.
+### Technical skills
 
----
-
-## 43. Future Enhancements
-
-### Native Mobile Applications
-We plan to package mobile web applications with Apache Cordova or Capacitor to enable background tracking support on iOS and Android.
-
-### Advanced Analytics
-Add map widgets to chart route histories and coordinate averages.
-
-### Predictive Tracking
-Implement machine learning models to forecast route destinations.
-
-### Enterprise Features
-Implement Single Sign-On (SSO) and SAML authentication options for enterprise environments.
+| Skill | Application in this project | Evidence |
+|---|---|---|
+| Full-Stack Python & JS | Flask REST/WebSocket API + Vanilla JS PWA | `backend/app.py`, `frontend/` |
+| Desktop UI Engineering | Java 11 / JavaFX 17.0.2 monitoring client | `java-dashboard/` |
+| Security Engineering | Dual-role JWT, `pbkdf2_sha256`, Fernet vault, CORS, rate limiting | `backend/app.py`, `SECURITY.md` |
+| Geospatial & Real-Time | Haversine geofencing and `/ws` WebSocket broadcasting | `backend/app.py`, `frontend/js/live-monitor.js` |
 
 ---
 
-## 44. Project Roadmap
+## 17. Author Profile
 
-* **Phase 1 (Q1 2026)**: Core REST API development, auth gateways, and MongoDB schemas (Complete).
-* **Phase 2 (Q2 2026)**: Multi-portal interface setup, Leaflet canvas mapping, and WebSockets chat integration (Complete).
-* **Phase 3 (Q3 2026)**: Production deployment setup on Render and Vercel (Complete).
-* **Phase 4 (Q4 2026)**: Native wrapping with Capacitor and integration of offline location syncing (Planned).
+### Project author
 
----
+**TheOrionGD (Godfrey T R)**
 
-## 45. Contributors
+Creator and primary maintainer of Acktelmx, responsible for the backend architecture, frontend portals, JavaFX desktop integration, and documentation.
 
-The Acktelmx platform was engineered by a specialized development team:
+### Profiles
 
-* **Aravindan** — *Cybersecurity Lead & Cryptographer*
-    * Hardened security policies, JWT RBAC, and database vault encryption.
-    * Architected the JWT-based Role-Based Access Control (RBAC) authorization boundaries.
-    * Designed the symmetric Fernet database encryption model and PBKDF2 key derivation.
-    * Configured rate-limiting strategies and secure HTTP response headers.
+- GitHub: [https://github.com/TheOrionGD](https://github.com/TheOrionGD)
+- LinkedIn: [https://www.linkedin.com/in/theoriongd/](https://www.linkedin.com/in/theoriongd/)
 
-* **Godfrey** — *System Developer & Frontend Architect*
-    * Portal rearchitecture, WebSocket integration, and client wrapper libraries.
-    * Designed the responsive HTML5/CSS3 CSS standard stylesheets (`design-system.css`).
-    * Built the multi-portal layouts (Operator Console, Owner UI, and Enrollment wizard).
-    * Wrote the WebSocket interfaces (`AegisWS`) and JSON endpoint request wrappers (`AegisAPI`).
+### Repository contributors
+
+Repository: Acktelmx
+  - TheOrionGD (Admin, Accepted): https://github.com/TheOrionGD
+  - prithiviraajj-r (Write, Accepted): https://github.com/prithiviraajj-r
+  - aravindank94 (Write, Pending): https://github.com/aravindank94
 
 ---
 
-## 46. License
+## 18. License and Acknowledgements
 
-The MIT License (MIT)
+### License
 
-Copyright (c) 2026 Acktelmx Core Systems
+This project is distributed under the **MIT License**.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+See the [LICENSE](LICENSE) file for complete licensing terms.
 
-The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+### Third-party acknowledgements
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+| Resource | Purpose | Attribution or license |
+|---|---|---|
+| Flask & Extensions | REST API, JWT, CORS, Sock, Limiter | BSD-3-Clause / MIT |
+| PyMongo | MongoDB driver | Apache-2.0 |
+| Cryptography | Fernet symmetric encryption | Apache-2.0 / BSD |
+| JavaFX & Jackson | Desktop client UI and JSON | GPLv2+CE / Apache-2.0 |
 
----
+### Final note
 
-## 47. Acknowledgements
-
-We want to thank the open-source projects, services, and libraries that made Acktelmx possible:
-
-* **Flask Framework**: For the python web server kernel.
-* **Leaflet.js Mapping Library**: For rendering high-performance maps and routes.
-* **MongoDB Atlas Cloud**: For cloud-based database storage.
-* **Render Hosting Platform**: For backend application hosting.
-* **Vercel Cloud Services**: For hosting the static frontend assets.
+Acktelmx is an actively developed, consent-first GPS telemetry platform with working backend, web PWA, and JavaFX desktop implementations, ready for local deployment and further modularization.
 
 ---
 
-## 48. FAQ
+<p align="center">
+  <sub>Powered by Python, Flask, MongoDB, JavaFX & Vanilla JS · Developed and maintained by <a href="https://github.com/TheOrionGD">TheOrionGD</a></sub>
+</p>
 
-#### 1. Can devices be tracked without permission?
-No. Acktelmx requires explicit permission from the device owner before location tracking can begin.
-
-#### 2. What is a registration token?
-A registration token is a single-use token generated by an operator to invite device owners.
-
-#### 3. How do owners revoke consent?
-Owners can click "Revoke Consent" in the portal. This action deletes active API keys and stops tracking.
-
-#### 4. How frequently are coordinates updated?
-Location coordinates are updated and sent to the server every 30 seconds.
-
-#### 5. What maps are used?
-Acktelmx uses Leaflet.js with CartoDB Dark tile layers.
-
-#### 6. Can owners register multiple devices?
-Yes. Owners can manage multiple tracking devices from their portal.
-
-#### 7. How does the chat work?
-The chat uses WebSockets to handle real-time messaging between operators and owners.
-
-#### 8. Is data encrypted?
-Yes. Sensitive data is encrypted at rest using Fernet cryptography.
-
-#### 9. What is the default update interval?
-The default update interval is 30 seconds.
-
-#### 10. Is there an offline mode?
-If a connection is lost, location updates are saved locally and sent when the connection is restored.
-
-#### 11. What roles are supported?
-The platform supports two roles: `OPERATOR` and `DEVICE_OWNER`.
-
-#### 12. How are passwords stored?
-Passwords are encrypted using PBKDF2 with SHA-256 hashing.
-
-#### 13. Can operators configure geofences?
-Yes. Operators can draw circular geofences on the map to monitor device positions.
-
-#### 14. What alerts are triggered?
-The system triggers alerts for geofence breaches, tracking offline warnings, and consent revocations.
-
-#### 15. Are email notifications sent?
-Yes. The system sends email alerts for geofence breaches and consent revocations.
-
-#### 16. How does the AI Assistant work?
-The AI assistant uses NLP to answer owner privacy questions and summarize operator alerts.
-
-#### 17. What is the JavaFX dashboard?
-The JavaFX dashboard is an optional desktop interface for monitoring device coordinates.
-
-#### 18. Where is the backend hosted?
-The backend is configured for deployment on Render.
-
-#### 19. Where is the frontend hosted?
-The frontend is configured for deployment on Vercel.
-
-#### 20. Does geolocation require HTTPS?
-Yes. Modern web browsers require a secure HTTPS connection to use location APIs.
-
----
-
-## 49. Troubleshooting Guide
-
-#### 1. WebSocket connection errors (HTTP 500)
-Ensure the server is running and check that the WebSocket URL in your settings is correct. Verify CORS origins are configured in backend `.env` file.
-
-#### 2. CORS preflight request blocked (No 'Access-Control-Allow-Origin' header)
-The backend's `get_allowed_frontend_origins()` function builds origins from `FRONTEND_URL`, `DEV_FRONTEND_URL`, and hardcoded localhost entries. Verify your frontend URL is in the `.env` file or matches one of the allowed localhost addresses.
-
-#### 3. Location permissions denied
-Verify that location services are enabled on your device and check browser site settings. Note that geolocation requires HTTPS in production (localhost HTTP is allowed for development).
-
-#### 4. Database connection failure
-Ensure the backend server is allowed to access your MongoDB Atlas instance by checking your database access rules. If using local MongoDB, ensure the `mongod` service is running.
-
-#### 5. Route redirects to login page
-If your session has expired, clear your browser cache and log back in to renew your token. The frontend's `config.js` loads theme and backend configuration on window load.
-
-#### 6. Backend URL incorrect in frontend
-The frontend automatically detects the backend URL:
-- **Development**: If served from `localhost:8000`, defaults to `http://localhost:5000`
-- **Production**: Uses `BACKEND_URL` from your `.env` file or hardcoded Render URL
-You can override this by setting `window.BACKEND_URL` before loading scripts.
-
-#### 7. Theme not persisting
-Ensure your browser allows `localStorage` access. Check browser console for `localStorage.setItem()` errors. The theme key is `theme` and valid values are `'dark'` or `'light'`.
-
-#### 8. Login fails with wrong credentials
-Verify the operator username and password in your `.env` file match the credentials you're using. On first run, the backend auto-initializes with `OPERATOR_USERNAME` and `OPERATOR_PASSWORD`.
-
----
-
-## 50. Current System Status (as of June 10, 2026)
-
-### ✅ Completed Features
-- Dark/Light theme system with CSS custom properties and localStorage persistence
-- Environment-driven URL configuration supporting development and production deployments
-- Origin-based CORS validation for secure cross-origin requests
-- Dynamic allowed origins built from `.env` variables
-- Theme API exposed via `window.AegisTheme` for runtime control
-- Fixed CSS import paths to use root-absolute URLs (`/assets/css/design-system.css`)
-- Comprehensive `.gitignore` with security-sensitive file patterns
-- Local development environment on `localhost:8000` (frontend) and `localhost:5000` (backend)
-- MongoDB Atlas integration with fallback to local MongoDB
-
-### 🔄 In Progress / Future Enhancements
-- Native mobile application wrapping with Capacitor
-- Advanced analytics and route history visualization
-- Predictive tracking using ML models
-- Enterprise SSO/SAML authentication
-- Background geolocation for iOS/Android
-
----
-
-## 51. Conclusion
-
-Acktelmx is a consent-based device monitoring solution designed for modern regulatory standards. By combining role-based access control, real-time mapping, dynamic user consent, and adaptive theming, the platform provides security and asset tracking while respecting user privacy. The system supports both local development and production deployments through environment-driven configuration, ensuring flexibility across deployment targets.
+<p align="center">
+  <sub>Part of TheOrionGD Product Line · Acktelmx</sub>
+</p>
