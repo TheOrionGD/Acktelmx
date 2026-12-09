@@ -1,30 +1,11 @@
-<table align="center" width="100%">
-  <tr>
-    <td align="center" style="border: 2px solid #C9A227; padding: 28px; background-color: #414A4C;">
-
-      <h1 align="center">
-        <strong>Acktelmx</strong>
-      </h1>
-
-      <p align="center">
-        <em>A consent-first GPS telemetry, real-time WebSocket monitoring, and multi-portal device tracking platform for operators and device owners.</em>
-      </p>
-
-      <hr />
-
-      <p align="center">
-        <sub>
-          Built with Python, Flask, MongoDB, JavaFX &amp; Vanilla JS
-        </sub>
-      </p>
-
-    </td>
-  </tr>
+﻿<table align="center" width="100%">
+<td align="center" style="border: 2px solid #C9A227; padding: 28px; background-color: #414A4C;">
+<h1 align="center"><strong>Acktelmx</strong></h1>
+<p align="center"><em>A consent-first GPS telemetry, real-time WebSocket monitoring, and multi-portal device tracking platform for operators and device owners.</em>></p>
+</tr> 
 </table>
 
-<p align="center">
-  <img src="image.png" alt="Acktelmx — Project Banner" width="100%" />
-</p>
+---
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-C9A227?style=flat-square" alt="License: MIT" /></a>
@@ -44,7 +25,6 @@
 
 **Acktelmx** is a consent-first GPS telemetry, real-time WebSocket monitoring, and multi-portal device tracking platform. It enables authorized operators to create tokenized tracking requests, monitor live device coordinates, configure circular geofences, and manage encrypted operational data, while giving device owners explicit control over device enrollment and immediate consent revocation.
 
-**Tagline:** A consent-first GPS telemetry, real-time WebSocket monitoring, and multi-portal device tracking platform for operators and device owners.
 
 | Project information | Details |
 |---|---|
@@ -61,7 +41,7 @@
 
 Unlike conventional GPS tracking platforms that treat location collection as silent or operator-only, Acktelmx enforces an explicit, tokenized opt-in workflow before any device telemetry is accepted. Device owners receive a unique tracking request (via link or QR code), register their device, and retain an independent portal to inspect or revoke consent at any time, with every state change recorded in an immutable `consent_audit_logs` collection.
 
-The platform is built for two primary user groups—**Tracking Operators (`OPERATOR`)** and **Device Owners (`DEVICE_OWNER`)**—across three interfaces: a static Progressive Web App (PWA) Operator Portal, a static PWA Owner Portal, and a JavaFX 17 Desktop Dashboard (`AcktelmxDashboard.java`).
+The platform is built for two primary user groupsâ€”**Tracking Operators (`OPERATOR`)** and **Device Owners (`DEVICE_OWNER`)**â€”across three interfaces: a static Progressive Web App (PWA) Operator Portal, a static PWA Owner Portal, and a JavaFX 17 Desktop Dashboard (`AcktelmxDashboard.java`).
 
 ### Project objectives
 
@@ -206,7 +186,7 @@ Acktelmx separates `OPERATOR` and `DEVICE_OWNER` capabilities at the JWT claim l
 
 ## 5. Key Features
 
-### Feature 01 — Dual-Role JWT Authentication
+### Feature 01 â€” Dual-Role JWT Authentication
 
 **Purpose:** Separate operator and device-owner access across all API endpoints.
 
@@ -226,7 +206,7 @@ Acktelmx separates `OPERATOR` and `DEVICE_OWNER` capabilities at the JWT claim l
 
 ---
 
-### Feature 02 — Tokenized Tracking Requests & Invitations
+### Feature 02 â€” Tokenized Tracking Requests & Invitations
 
 **Purpose:** Initiate consent-first device tracking via unique tokens.
 
@@ -246,7 +226,7 @@ Acktelmx separates `OPERATOR` and `DEVICE_OWNER` capabilities at the JWT claim l
 
 ---
 
-### Feature 03 — Device Enrollment & Consent Management
+### Feature 03 â€” Device Enrollment & Consent Management
 
 **Purpose:** Allow device owners to enroll devices and control tracking consent.
 
@@ -266,7 +246,7 @@ Acktelmx separates `OPERATOR` and `DEVICE_OWNER` capabilities at the JWT claim l
 
 ---
 
-### Feature 04 — Live Telemetry & WebSocket Broadcasting
+### Feature 04 â€” Live Telemetry & WebSocket Broadcasting
 
 **Purpose:** Stream real-time GPS coordinates to monitoring dashboards.
 
@@ -286,7 +266,7 @@ Acktelmx separates `OPERATOR` and `DEVICE_OWNER` capabilities at the JWT claim l
 
 ---
 
-### Feature 05 — Circular Haversine Geofencing & Alerts
+### Feature 05 â€” Circular Haversine Geofencing & Alerts
 
 **Purpose:** Detect when a tracked device exits or breaches a configured geographic boundary.
 
@@ -306,7 +286,7 @@ Acktelmx separates `OPERATOR` and `DEVICE_OWNER` capabilities at the JWT claim l
 
 ---
 
-### Feature 06 — Fernet-Encrypted Operator Vault
+### Feature 06 â€” Fernet-Encrypted Operator Vault
 
 **Purpose:** Protect sensitive operator operational data at rest.
 
@@ -326,7 +306,7 @@ Acktelmx separates `OPERATOR` and `DEVICE_OWNER` capabilities at the JWT claim l
 
 ---
 
-### Feature 07 — Groq AI Assistant Proxy & JavaFX Desktop Client
+### Feature 07 â€” Groq AI Assistant Proxy & JavaFX Desktop Client
 
 **Purpose:** Provide AI-assisted operational queries and a native desktop monitoring interface.
 
@@ -394,7 +374,7 @@ flowchart TD
 | Layer | Technology | Version | Purpose |
 |---|---|---|---|
 | Language | Python / JS / Java | `3.11.8` / ES6+ / `11` | Backend, Web PWA, and Desktop Client |
-| Frontend | HTML5 / CSS3 / Vanilla JS | — | Multi-portal PWA (`manifest.json`, `sw.js`) |
+| Frontend | HTML5 / CSS3 / Vanilla JS | â€” | Multi-portal PWA (`manifest.json`, `sw.js`) |
 | Backend | Flask | `2.3.3` | HTTP REST API framework |
 | WebSockets | Flask-Sock + Gevent | `0.6.0` / `23.9.1` | Real-time `/ws` telemetry broadcasting |
 | Database | MongoDB (`PyMongo`) | `4.8.0` | Document store (`acktelmx` database) |
@@ -498,7 +478,7 @@ Never commit real credentials or secrets.
 
 ### Start the development environment
 
-**Option A — Windows Batch Launcher (`run-system.bat`):**
+**Option A â€” Windows Batch Launcher (`run-system.bat`):**
 
 ```bat
 run-system.bat start
@@ -506,7 +486,7 @@ run-system.bat start
 
 This starts the Flask backend (`backend/app.py`), the static frontend server (`frontend/serve.py`), opens `landing-page.html` in the browser, and launches the JavaFX dashboard.
 
-**Option B — Manual Startup:**
+**Option B â€” Manual Startup:**
 
 ```bash
 # Terminal 1: Backend
@@ -572,31 +552,31 @@ Run the diagnostic script `test/api_test.js` in the browser console while on the
 
 ```text
 Acktelmx/
-├── backend/
-│   ├── app.py                  # Flask REST API, WebSocket (/ws), Geofence & Vault
-│   ├── requirements.txt        # Python dependencies
-│   ├── Procfile                # Gunicorn + Gevent production entrypoint
-│   └── runtime.txt             # Python 3.11.8
-├── frontend/
-│   ├── auth/                   # Login pages (operator, owner)
-│   ├── enrollment/             # Tokenized device registration & status pages
-│   ├── operator/               # Operator portal pages
-│   ├── owner/                  # Device owner portal pages
-│   ├── css/ & js/              # Stylesheets, config, auth interceptor, live monitor
-│   ├── serve.py                # Local ThreadingHTTPServer
-│   ├── manifest.json & sw.js   # PWA configuration
-│   └── vercel.json             # Vercel hosting & security headers
-├── java-dashboard/
-│   ├── pom.xml                 # Maven build (Java 11, JavaFX 17.0.2, Jackson)
-│   ├── style.css               # Desktop UI styling
-│   └── src/main/...            # AcktelmxDashboard.java
-├── test/
-│   ├── api_test.js             # Browser console API diagnostic script
-│   ├── view_db.py              # MongoDB inspection helper
-│   └── clear_db.py             # MongoDB cleanup helper
-├── .env.example                # Environment variable template
-├── run-system.bat              # Windows multi-service launcher
-└── README.md
+â”œâ”€â”€ backend/
+â”‚   â”œâ”€â”€ app.py                  # Flask REST API, WebSocket (/ws), Geofence & Vault
+â”‚   â”œâ”€â”€ requirements.txt        # Python dependencies
+â”‚   â”œâ”€â”€ Procfile                # Gunicorn + Gevent production entrypoint
+â”‚   â””â”€â”€ runtime.txt             # Python 3.11.8
+â”œâ”€â”€ frontend/
+â”‚   â”œâ”€â”€ auth/                   # Login pages (operator, owner)
+â”‚   â”œâ”€â”€ enrollment/             # Tokenized device registration & status pages
+â”‚   â”œâ”€â”€ operator/               # Operator portal pages
+â”‚   â”œâ”€â”€ owner/                  # Device owner portal pages
+â”‚   â”œâ”€â”€ css/ & js/              # Stylesheets, config, auth interceptor, live monitor
+â”‚   â”œâ”€â”€ serve.py                # Local ThreadingHTTPServer
+â”‚   â”œâ”€â”€ manifest.json & sw.js   # PWA configuration
+â”‚   â””â”€â”€ vercel.json             # Vercel hosting & security headers
+â”œâ”€â”€ java-dashboard/
+â”‚   â”œâ”€â”€ pom.xml                 # Maven build (Java 11, JavaFX 17.0.2, Jackson)
+â”‚   â”œâ”€â”€ style.css               # Desktop UI styling
+â”‚   â””â”€â”€ src/main/...            # AcktelmxDashboard.java
+â”œâ”€â”€ test/
+â”‚   â”œâ”€â”€ api_test.js             # Browser console API diagnostic script
+â”‚   â”œâ”€â”€ view_db.py              # MongoDB inspection helper
+â”‚   â””â”€â”€ clear_db.py             # MongoDB cleanup helper
+â”œâ”€â”€ .env.example                # Environment variable template
+â”œâ”€â”€ run-system.bat              # Windows multi-service launcher
+â””â”€â”€ README.md
 ```
 
 ### Module responsibilities
@@ -717,9 +697,8 @@ Acktelmx is an actively developed, consent-first GPS telemetry platform with wor
 ---
 
 <p align="center">
-  <sub>Powered by Python, Flask, MongoDB, JavaFX & Vanilla JS · Developed and maintained by <a href="https://github.com/TheOrionGD">TheOrionGD</a></sub>
+  <sub>Powered by Python, Flask, MongoDB, JavaFX & Vanilla JS Â· Developed and maintained by <a href="https://github.com/TheOrionGD">TheOrionGD</a></sub>
 </p>
 
 <p align="center">
-  <sub>Part of TheOrionGD Product Line · Acktelmx</sub>
-</p>
+  <sub>Part of TheOrionGD Product Line Â· Acktelmx</sub>
